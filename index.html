@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ishaan Jha | Data & Strategy</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/TextPlugin.min.js"></script>
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+        body {
+            margin: 0;
+            background-color: #020202; /* Even darker black */
+            color: #f5f5f5; /* Off-white text */
+            font-family: 'Space Grotesk', sans-serif;
+            overflow: hidden; 
+            cursor: none; 
+        }
+
+        /* Canvas Background */
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Custom Cursor - GOLD Theme */
+        @media (hover: none) {
+            .cursor-dot, .cursor-outline { display: none; }
+            body { cursor: auto; }
+        }
+
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+            mix-blend-mode: normal; /* Better visibility for gold */
+        }
+        .cursor-dot { width: 10px; height: 10px; background-color: #FFD700; box-shadow: 0 0 10px #FFD700; }
+        .cursor-outline {
+            width: 40px; height: 40px;
+            border: 1.5px solid rgba(255, 215, 0, 0.6);
+        }
+        body.hovering .cursor-outline {
+            width: 80px; height: 80px;
+            background-color: rgba(255, 215, 0, 0.1);
+            backdrop-filter: blur(2px);
+            border-color: #FFD700;
+        }
+
+        /* Speech Bubble - Premium Dark */
+        #meme-bubble {
+            position: fixed;
+            background: rgba(5, 5, 5, 0.98); /* Darker bg */
+            backdrop-filter: blur(16px);
+            color: #f5f5f5;
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            border-left: 4px solid #FFD700; /* Gold Accent */
+            padding: 1rem 1.2rem;
+            border-radius: 16px;
+            border-bottom-left-radius: 2px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(10px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 50;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+            max-width: 280px; 
+            width: max-content;
+            letter-spacing: -0.01em;
+        }
+        #meme-bubble.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        #meme-bubble .author {
+            display: block;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #FFD700;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        /* Loaders */
+        #about-loader, #work-loader {
+            pointer-events: none;
+            transition: opacity 0.5s ease-out;
+        }
+        #about-loader.active, #work-loader.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Nav Styles */
+        .nav-item {
+            position: relative;
+            padding: 0.25rem 0.5rem;
+            overflow: hidden;
+        }
+        #nav-indicator {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            width: 0;
+            background-color: #FFD700;
+            box-shadow: 0 0 10px #FFD700;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            pointer-events: none;
+        }
+
+        /* Typography - Gold & Maroon Gradients */
+        .clip-text-image {
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            /* White -> Gold -> Deep Red */
+            background-image: linear-gradient(135deg, #ffffff 0%, #FFD700 50%, #800000 100%);
+            filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.1));
+        }
+
+        .gradient-text {
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            /* Gold -> Maroon */
+            background-image: linear-gradient(to right, #FFD700, #991B1B);
+        }
+
+        /* Text Shimmer - Warm Tones */
+        .animate-text-shimmer {
+            /* White -> Gold -> Maroon -> White */
+            background: linear-gradient(to right, #ffffff 0%, #FFD700 20%, #991B1B 40%, #ffffff 60%);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shine 4s linear infinite;
+        }
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        /* Floating Geometry - VERY DARK & SUBTLE */
+        .geo-shape {
+            position: absolute;
+            color: rgba(255,255,255,0.02); /* Reduced opacity */
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatGeo 8s infinite ease-in-out;
+        }
+        .geo-1 { top: 15%; left: 5%; font-size: 2rem; animation-delay: 0s; color: rgba(255, 215, 0, 0.05); }
+        .geo-2 { top: 30%; right: 10%; font-size: 1.5rem; animation-delay: -2s; color: rgba(128, 0, 0, 0.05); }
+        .geo-3 { bottom: 20%; left: 10%; font-size: 3rem; animation-delay: -4s; }
+        .geo-4 { bottom: 40%; right: 5%; font-size: 1rem; animation-delay: -1s; }
+
+        @keyframes floatGeo {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.05; }
+            50% { transform: translateY(-20px) rotate(15deg); opacity: 0.15; }
+        }
+
+        /* Page Structure */
+        .page-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            overflow-y: auto; 
+            overflow-x: hidden;
+            padding-top: 0; 
+            padding-bottom: 80px;
+            z-index: 10;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+        
+        .page-container.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 20;
+        }
+
+        .page-container::-webkit-scrollbar { width: 4px; }
+        .page-container::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        .page-container::-webkit-scrollbar-thumb { background: rgba(255, 215, 0, 0.2); border-radius: 10px; }
+
+        .nav-link {
+            color: rgba(255,255,255,0.5);
+            transition: color 0.3s;
+        }
+        .nav-link:hover { color: #fff; }
+        .nav-link.active { color: #fff; text-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+
+        /* Interaction Hint */
+        .interaction-hint {
+            position: absolute;
+            top: 65%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem; 
+            letter-spacing: 0.2em;
+            color: #FFD700;
+            text-transform: uppercase;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0.9;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+            animation: pulseHint 2s infinite ease-in-out;
+            width: 100%;
+            justify-content: center;
+        }
+        .interaction-hint::before, .interaction-hint::after {
+            content: '';
+            width: 20px;
+            height: 1px;
+            background: #FFD700;
+            box-shadow: 0 0 5px rgba(255, 215, 0, 0.3);
+        }
+        @keyframes pulseHint {
+            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(0.95); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        /* Mobile Adjustments */
+        @media (min-width: 768px) {
+            .interaction-hint { font-size: 0.8rem; gap: 15px; }
+            .interaction-hint::before, .interaction-hint::after { width: 40px; }
+            #meme-bubble { font-size: 0.9rem; max-width: 320px; }
+            .page-container::-webkit-scrollbar { width: 6px; }
+            .nav-item { padding: 0.5rem 1rem; }
+            .nav-link { font-size: 0.95rem; }
+        }
+
+        /* --- UI STYLES: GEN-Z / STRATEGY THEME --- */
+        
+        .genz-card {
+            background: #0a0a0a; /* Almost Black */
+            border: 1px solid #222;
+            position: relative;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 6px 6px 0px #1a1a1a;
+            z-index: 1;
+        }
+        
+        .genz-card:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 8px 8px 0px var(--hover-color, #FFD700);
+            border-color: var(--hover-color, #FFD700);
+            z-index: 10;
+        }
+        
+        /* New Variants: Premium/Strategy Colors */
+        .genz-card.variant-gold { --hover-color: #FFD700; } 
+        .genz-card.variant-maroon { --hover-color: #800000; } 
+        .genz-card.variant-red { --hover-color: #991B1B; } 
+        .genz-card.variant-charcoal { --hover-color: #444; } 
+
+        .genz-sticker {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 4px 8px;
+            background: var(--sticker-bg, #fff);
+            color: var(--sticker-text, #000);
+            border: 1px solid #000;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.8);
+            display: inline-block;
+            transform: rotate(var(--sticker-rot, -2deg));
+            transition: transform 0.2s;
+        }
+        .genz-sticker:hover {
+            transform: scale(1.1) rotate(0deg);
+        }
+
+        .genz-btn {
+            background: transparent;
+            border: 1px solid #fff;
+            color: #fff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 0.8rem 1.5rem;
+            box-shadow: 4px 4px 0px #111;
+            transition: all 0.15s ease-out;
+            position: relative;
+            top: 0;
+            left: 0;
+        }
+        .genz-btn:active {
+            top: 4px;
+            left: 4px;
+            box-shadow: 0px 0px 0px #111;
+        }
+        .genz-btn:hover {
+            background: #FFD700;
+            color: #000;
+            box-shadow: 6px 6px 0px #800000; /* Maroon shadow on Gold btn */
+            border-color: #FFD700;
+        }
+
+        /* Updated Motion Blobs - DARKER & MORE SUBTLE */
+        .motion-blob {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            /* Maroon/Red tint - REDUCED OPACITY */
+            background: radial-gradient(circle, rgba(128, 0, 0, 0.04) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: blobDrift 20s infinite alternate ease-in-out;
+        }
+        .blob-1 { top: 5%; right: -150px; }
+        .blob-2 { 
+            bottom: 20%; left: -150px; animation-delay: -5s; 
+            /* Gold tint - REDUCED OPACITY */
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.03) 0%, rgba(0,0,0,0) 70%); 
+        }
+        .blob-3 { top: 40%; left: 20%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(255,255,255,0.01) 0%, rgba(0,0,0,0) 70%); animation-duration: 30s; }
+        
+        @keyframes blobDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 50px) scale(1.1); }
+        }
+
+        .fade-in-section { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .fade-in-section.visible { opacity: 1; transform: translateY(0); }
+        .genz-reveal { opacity: 0; }
+
+        /* GLASS CARD WITH SPOTLIGHT (Updated for Gold/Maroon) */
+        .glass-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.01); /* Reduced opacity for darker look */
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            overflow: hidden;
+        }
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            /* Gold spotlight - Subtle */
+            background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 215, 0, 0.03), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .glass-card:hover::before { opacity: 1; }
+        .glass-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 215, 0, 0.15);
+        }
+        
+        /* Pulse Dot - Gold */
+        .pulse-dot {
+            width: 8px; height: 8px; background-color: #FFD700; border-radius: 50%; position: relative;
+        }
+        .pulse-dot::after {
+            content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100%; height: 100%;
+            background-color: #FFD700; border-radius: 50%; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite; opacity: 0.5;
+        }
+        @keyframes ping { 75%, 100% { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
+
+        /* MINI BOT ANIMATION */
+        .mini-bot {
+            width: 40px;
+            height: 40px;
+            background: #0a0a0a;
+            border: 2px solid #FFD700;
+            border-radius: 8px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            animation: botHover 3s ease-in-out infinite;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+        .mini-bot-eye {
+            width: 6px;
+            height: 12px;
+            background: #FFD700;
+            border-radius: 2px;
+            animation: botBlink 4s infinite;
+        }
+        .mini-bot::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            width: 2px;
+            height: 6px;
+            background: #800000; /* Maroon antenna */
+        }
+        .mini-bot::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #991B1B;
+            animation: botPing 2s infinite;
+        }
+
+        @keyframes botHover {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes botBlink {
+            0%, 48%, 52%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.1); }
+        }
+        @keyframes botPing {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- WebGL Background -->
+    <div id="webgl-container"></div>
+
+    <!-- The Meme Bubble (Bot) -->
+    <div id="meme-bubble">
+        <span class="author">PING</span>
+        <span id="bubble-text">System Online.</span>
+    </div>
+
+    <!-- About Page Loader -->
+    <div id="about-loader" class="fixed inset-0 bg-black z-[100] flex items-center justify-center opacity-0 pointer-events-none">
+        <p class="text-yellow-500 font-mono text-sm md:text-base tracking-[0.2em] animate-pulse drop-shadow-[0_0_10px_rgba(255,215,0,0.5)] lowercase">
+            loading the iit × iim guy...
+        </p>
+    </div>
+
+    <!-- Work Page Loader -->
+    <div id="work-loader" class="fixed inset-0 bg-black z-[100] flex items-center justify-center opacity-0 pointer-events-none">
+        <p class="text-yellow-500 font-mono text-sm md:text-base tracking-[0.2em] animate-pulse drop-shadow-[0_0_10px_rgba(255,215,0,0.5)] lowercase">
+            loading things i’ve worked on…
+        </p>
+    </div>
+
+    <!-- Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Navigation (Persistent & High-Contrast) -->
+    <nav class="fixed top-0 left-0 w-full z-50 nav-container">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="text-2xl font-bold tracking-tighter hover-magnetic cursor-pointer text-white" onclick="router('home')">
+                IJ<span class="text-yellow-500">.</span>
+            </div>
+            
+            <!-- Links -->
+            <div class="flex items-center gap-1 md:gap-4 relative">
+                <div class="nav-item">
+                    <button onclick="router('home')" class="nav-link hover-magnetic scramble-text font-bold uppercase tracking-widest" data-text="Home" id="nav-home">Home</button>
+                </div>
+                <div class="nav-item">
+                    <button onclick="router('about')" class="nav-link hover-magnetic scramble-text font-bold uppercase tracking-widest" data-text="About" id="nav-about">About</button>
+                </div>
+                <div class="nav-item">
+                    <button onclick="router('work')" class="nav-link hover-magnetic scramble-text font-bold uppercase tracking-widest" data-text="Work" id="nav-work">Work</button>
+                </div>
+                <div class="nav-item">
+                    <button onclick="router('contact')" class="nav-link hover-magnetic scramble-text font-bold uppercase tracking-widest" data-text="Contact" id="nav-contact">Contact</button>
+                </div>
+                <!-- Sliding Gold Indicator -->
+                <div id="nav-indicator"></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- === PAGES === -->
+
+    <!-- 1. HOME PAGE -->
+    <section id="home" class="page-container active">
+        <div class="w-full flex flex-col items-center">
+            <div class="h-[100vh] w-full flex items-center justify-center pointer-events-none relative">
+                <div class="interaction-hint"></div>
+                <div class="absolute bottom-20 md:bottom-10 animate-bounce text-white/30 uppercase tracking-[0.2em] text-[10px]">Scroll for Profile</div>
+            </div>
+            <div class="w-full px-4 md:px-24 py-24 md:py-32 text-center pointer-events-auto relative z-20 bg-gradient-to-b from-transparent via-black/90 to-black backdrop-blur-sm mt-[-10vh] md:mt-[-15vh]">
+                <div class="animate-home mb-6 md:mb-8">
+                     <span class="px-4 py-2 border border-white/10 rounded-full text-[10px] md:text-sm uppercase tracking-[0.2em] text-yellow-500 bg-white/5 backdrop-blur-md border-yellow-500/20">System Architecture: Ishaan Jha</span>
+                </div>
+                <h1 class="text-5xl sm:text-7xl md:text-[8rem] font-bold tracking-tighter leading-[0.9] mb-6 md:mb-8 animate-home clip-text-image hover-magnetic mix-blend-lighten break-words">ISHAAN<br>JHA</h1>
+                <h2 class="text-lg sm:text-xl md:text-2xl font-light text-gray-300 animate-home max-w-2xl mx-auto leading-relaxed mb-10 px-4">
+                    I construct <span class="text-yellow-500 font-medium border-b border-yellow-500/30 pb-1">resilient logic</span> for <span class="text-red-500 font-medium border-b border-red-500/30 pb-1">chaotic markets</span>.
+                </h2>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. ABOUT PAGE (GEN-Z UI) -->
+    <section id="about" class="page-container">
+        <div class="relative max-w-6xl mx-auto px-6 md:px-12 py-24 z-10">
+            
+            <div class="motion-blob blob-1"></div>
+            <div class="motion-blob blob-2"></div>
+            <div class="motion-blob blob-3"></div>
+            
+            <div class="geo-shape geo-1">+</div>
+            <div class="geo-shape geo-2">○</div>
+            <div class="geo-shape geo-3">△</div>
+            <div class="geo-shape geo-4">+</div>
+
+            <!-- Intro -->
+            <div class="mb-32 genz-reveal pt-20" data-dir="bottom">
+                <h1 class="text-5xl md:text-8xl font-bold mb-8 animate-text-shimmer leading-tight transform -rotate-1 origin-bottom-left">Ishaan Jha.</h1>
+                <p class="text-xl md:text-3xl text-gray-300 leading-relaxed max-w-3xl font-light">
+                    Growth-focused marketer & business enthusiast associated with <span class="genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:2deg;">IIT Madras</span> & <span class="genz-sticker" style="--sticker-bg:#800000; --sticker-text:#fff; --sticker-rot:-1deg;">IIM Bangalore</span>.
+                </p>
+                <p class="text-lg text-gray-400 mt-6 max-w-2xl border-l-4 border-white pl-4">
+                    Working at the intersection of strategy, creativity, and execution. Building and growing digital brands.
+                </p>
+            </div>
+
+            <!-- What I Do -->
+            <div class="mb-32">
+                <div class="flex items-center gap-4 mb-10 genz-reveal" data-dir="left">
+                    <div class="w-4 h-4 bg-yellow-500 rotate-45 border border-black"></div>
+                    <h3 class="text-xl font-bold font-mono text-yellow-500 uppercase tracking-widest">Core Focus</h3>
+                    <div class="h-1 bg-yellow-500 w-full flex-grow"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="genz-card variant-gold p-8 rounded-lg transform rotate-1 genz-reveal" data-dir="bottom">
+                        <h4 class="text-3xl font-bold text-white mb-2">Social Media Management</h4>
+                        <p class="text-gray-400 text-sm font-mono">Content planning, execution, and full platform ownership.</p>
+                        <div class="absolute top-2 right-2 w-3 h-3 bg-white rounded-full"></div>
+                    </div>
+                    <div class="genz-card variant-maroon p-8 rounded-lg transform -rotate-1 mt-4 md:mt-0 genz-reveal" data-dir="bottom" style="transition-delay: 0.1s">
+                        <h4 class="text-3xl font-bold text-white mb-2">Growth Strategy</h4>
+                        <p class="text-gray-400 text-sm font-mono">Audience engagement, brand visibility, and organic acquisition.</p>
+                        <div class="absolute bottom-2 right-2 w-0 h-0 border-l-[10px] border-l-transparent border-t-[10px] border-t-white border-r-[10px] border-r-transparent"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Experience -->
+            <div class="mb-32">
+                <div class="flex items-center gap-4 mb-10 genz-reveal" data-dir="right">
+                     <div class="h-1 bg-red-800 w-12"></div>
+                    <h3 class="text-xl font-bold font-mono text-red-700 uppercase tracking-widest">Experience</h3>
+                     <div class="h-1 bg-red-800 w-full flex-grow"></div>
+                </div>
+                
+                <div class="space-y-12">
+                    <!-- Trade Ved -->
+                    <div class="genz-card variant-red p-8 rounded-lg relative genz-reveal" data-dir="left">
+                        <div class="absolute -top-3 -right-3 genz-sticker" style="--sticker-bg:#991B1B; --sticker-text:#fff; --sticker-rot:5deg;">INTERN</div>
+                        <h4 class="text-4xl md:text-6xl font-bold text-white mb-2">Trade Ved</h4>
+                        <p class="text-sm font-mono text-gray-400 mb-6 uppercase tracking-wider border-b border-gray-800 pb-2 inline-block">Growth & Marketing</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Growth Initiatives</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Ideation & Scripting</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Influencer Collabs</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">User Acquisition</span>
+                        </div>
+                    </div>
+
+                    <!-- Feeding Trends -->
+                    <div class="genz-card variant-gold p-8 rounded-lg relative transform rotate-1 genz-reveal" data-dir="right">
+                        <div class="absolute -top-3 -left-3 genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-3deg;">MANAGEMENT</div>
+                        <h4 class="text-4xl md:text-6xl font-bold text-white mb-2">Feeding Trends</h4>
+                        <p class="text-sm font-mono text-gray-400 mb-6 uppercase tracking-wider border-b border-gray-800 pb-2 inline-block">Social Media</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Content Planning</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Consistency</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Engagement Ops</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Platform Handling</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strengths & Mindset -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 pb-24">
+                <div class="genz-reveal" data-dir="bottom">
+                    <h3 class="text-3xl font-bold text-white mb-8 border-l-4 border-red-800 pl-4">Strengths</h3>
+                    <ul class="space-y-4">
+                        <li class="genz-card variant-maroon p-4 flex items-center gap-4 text-white font-bold hover:scale-105 transition-transform cursor-default">
+                            <span class="text-red-700">01.</span> Research & Strategy
+                        </li>
+                        <li class="genz-card variant-maroon p-4 flex items-center gap-4 text-white font-bold hover:scale-105 transition-transform cursor-default" style="transition-delay: 0.05s">
+                            <span class="text-red-700">02.</span> Structured Documentation
+                        </li>
+                        <li class="genz-card variant-maroon p-4 flex items-center gap-4 text-white font-bold hover:scale-105 transition-transform cursor-default" style="transition-delay: 0.1s">
+                            <span class="text-red-700">03.</span> Data-Backed Decisions
+                        </li>
+                        <li class="genz-card variant-maroon p-4 flex items-center gap-4 text-white font-bold hover:scale-105 transition-transform cursor-default" style="transition-delay: 0.15s">
+                            <span class="text-red-700">04.</span> Clear Communication
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="genz-card variant-charcoal p-8 rounded-lg transform -rotate-1 flex flex-col justify-between genz-reveal" data-dir="bottom" style="transition-delay: 0.2s">
+                    <div>
+                        <h3 class="text-3xl font-bold text-white mb-6">How I Think</h3>
+                        <p class="text-gray-300 leading-relaxed mb-8 font-mono text-sm">
+                            I enjoy fast-moving environments where experimentation, ownership, and clarity matter. My goal is building scalable digital brands.
+                        </p>
+                    </div>
+                    <div class="pt-6 border-t-2 border-dashed border-gray-700">
+                        <span class="genz-sticker" style="--sticker-bg:#444; --sticker-text:#fff; --sticker-rot:2deg;">OFFLINE MODE</span>
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <span class="bg-black border border-gray-700 px-3 py-1 text-xs text-white">📹 Content</span>
+                            <span class="bg-black border border-gray-700 px-3 py-1 text-xs text-white">🎾 Sports</span>
+                            <span class="bg-black border border-gray-700 px-3 py-1 text-xs text-white">🌱 Gardening</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 3. WORK PAGE (GEN-Z UI) -->
+    <section id="work" class="page-container">
+        <div class="max-w-4xl mx-auto px-6 md:px-12 py-12 pt-24 md:pt-32">
+            <h1 class="text-5xl md:text-9xl font-bold mb-16 opacity-0 page-title text-white text-center md:text-left drop-shadow-[4px_4px_0px_#FFD700]">Selected Work.</h1>
+            
+            <div class="space-y-12 pb-32">
+                
+                <!-- 1. Personal Projects -->
+                <div class="genz-card variant-gold p-8 rounded-lg work-reveal opacity-0 translate-y-8 transform rotate-1">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
+                        <h3 class="text-2xl font-bold text-white">Personal Projects</h3>
+                        <span class="genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-2deg;">PRESENT</span>
+                    </div>
+                    <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
+                        Building and refining my personal website. Experimenting with content, layout, and subtle motion to showcase my work, thinking, and skills.
+                    </p>
+                    <button class="genz-btn">Want to know more?</button>
+                </div>
+
+                <!-- 2. Feeding Trends -->
+                <div class="genz-card variant-maroon p-8 rounded-lg work-reveal opacity-0 translate-y-8">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
+                        <h3 class="text-2xl font-bold text-white">Social Media Mgmt</h3>
+                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Feeding Trends</span>
+                    </div>
+                    <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
+                        Managed day-to-day social media operations. Worked on content planning, consistency, and engagement to strengthen brand presence and audience interaction.
+                    </p>
+                    <button class="genz-btn">Want to know more?</button>
+                </div>
+
+                <!-- 3. Trade Ved -->
+                <div class="genz-card variant-red p-8 rounded-lg work-reveal opacity-0 translate-y-8 transform -rotate-1">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
+                        <h3 class="text-2xl font-bold text-white">Growth Intern</h3>
+                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Trade Ved</span>
+                    </div>
+                    <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
+                        Contributed to social media growth initiatives, content ideation, and scripting. Supported influencer collaborations and early-stage user acquisition.
+                    </p>
+                    <button class="genz-btn">Want to know more?</button>
+                </div>
+
+                <!-- 4. Boundless Travel Society -->
+                <div class="genz-card variant-charcoal p-8 rounded-lg work-reveal opacity-0 translate-y-8">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
+                        <h3 class="text-2xl font-bold text-white">Documentation Team</h3>
+                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">IIT Madras</span>
+                    </div>
+                    <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
+                        Handled structured documentation and content organization. Supported planning and internal communication.
+                    </p>
+                    <button class="genz-btn">Want to know more?</button>
+                </div>
+
+                <!-- 5. Tesseract Club -->
+                <div class="genz-card variant-gold p-8 rounded-lg work-reveal opacity-0 translate-y-8 transform rotate-1">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
+                        <h3 class="text-2xl font-bold text-white">Documentation Dept</h3>
+                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Tesseract Club</span>
+                    </div>
+                    <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
+                        Managed official documentation and research-related work. Ensured clarity and structure across internal materials.
+                    </p>
+                    <button class="genz-btn">Want to know more?</button>
+                </div>
+
+                <!-- 6. Paradox -->
+                <div class="genz-card variant-maroon p-8 rounded-lg work-reveal opacity-0 translate-y-8">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
+                        <h3 class="text-2xl font-bold text-white">Sponsorship Dept</h3>
+                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Paradox</span>
+                    </div>
+                    <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
+                        Worked on lead generation and prepared deliverable sheets. Supported sponsorship coordination efforts.
+                    </p>
+                    <button class="genz-btn">Want to know more?</button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. CONTACT PAGE -->
+    <section id="contact" class="page-container flex flex-col justify-center items-center">
+        <div class="text-center z-10 max-w-5xl px-4 pt-24 md:pt-32">
+            <h2 class="text-xs md:text-base uppercase tracking-[0.4em] text-white/70 mb-6 md:mb-8 animate-pulse opacity-0 page-content">Open for Collaboration</h2>
+            <h1 class="text-5xl md:text-9xl font-bold tracking-tighter mb-6 md:mb-8 opacity-0 page-title leading-tight drop-shadow-xl text-white">
+                Let's Build<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 via-white to-red-800">The Future.</span>
+            </h1>
+            <p class="text-lg md:text-2xl text-gray-200 mb-12 md:mb-16 opacity-0 page-content max-w-2xl mx-auto font-light">
+                I am currently open to roles in <span class="text-white border-b border-white/30">Business Strategy</span>, <span class="text-white border-b border-white/30">Product Growth</span>, and <span class="text-white border-b border-white/30">Data Analytics</span>.
+            </p>
+            
+            <!-- MINI BOT ADDITION -->
+            <div class="relative flex flex-col items-center mb-12 opacity-0 genz-reveal" data-dir="bottom">
+                <div class="mini-bot mb-4">
+                    <div class="mini-bot-eye"></div>
+                    <div class="mini-bot-eye"></div>
+                </div>
+                <p class="text-gray-400 text-sm md:text-base font-mono text-center max-w-md">
+                    Hopefully you loved it. Want to connect? <br>
+                    <span class="text-white">Choose below — or regret later.</span>
+                </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-8 md:gap-24 justify-center w-full max-w-3xl pb-24">
+                <a href="https://www.linkedin.com/in/ishaan-jha-2b6977340/" target="_blank" class="flex flex-col items-center group hover:scale-110 transition-transform">
+                    <i data-lucide="linkedin" class="w-8 h-8 md:w-10 md:h-10 text-gray-300 group-hover:text-yellow-400 transition-colors mb-2 md:mb-4"></i>
+                    <span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-400 group-hover:text-white">LinkedIn</span>
+                </a>
+                <a href="https://github.com/ishaan-jha021" target="_blank" class="flex flex-col items-center group hover:scale-110 transition-transform">
+                    <i data-lucide="github" class="w-8 h-8 md:w-10 md:h-10 text-gray-300 group-hover:text-red-700 transition-colors mb-2 md:mb-4"></i>
+                    <span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-400 group-hover:text-white">Github</span>
+                </a>
+                <a href="https://drive.google.com/drive/folders/1cnKgRaCqlAUu0tZ3yPcC7v_ErQR9M3kw" target="_blank" class="flex flex-col items-center group hover:scale-110 transition-transform">
+                    <i data-lucide="file-text" class="w-8 h-8 md:w-10 md:h-10 text-gray-300 group-hover:text-yellow-400 transition-colors mb-2 md:mb-4"></i>
+                    <span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-400 group-hover:text-white">Resume</span>
+                </a>
+            </div>
+             <div class="mt-4 md:mt-12 opacity-0 page-content">
+                <p class="text-[10px] md:text-xs text-gray-400 uppercase tracking-widest">© 2026 Ishaan Jha. Lucknow, India.</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            gsap.registerPlugin(TextPlugin);
+
+            const pages = ['home', 'about', 'work', 'contact'];
+            let currentPage = 'home';
+            let isAnimating = false;
+
+            updateNavState('home');
+            animatePageIn('home');
+
+            // --- ABOUT SECTION MOTION OBSERVER ---
+            const observeAboutMotion = () => {
+                const aboutContainer = document.getElementById('about');
+                if(!aboutContainer) return;
+
+                const items = aboutContainer.querySelectorAll('.genz-reveal');
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const dir = entry.target.dataset.dir || 'bottom';
+                            let xVal = 0;
+                            let yVal = 30;
+                            
+                            if (dir === 'left') { xVal = -50; yVal = 0; }
+                            if (dir === 'right') { xVal = 50; yVal = 0; }
+                            
+                            gsap.fromTo(entry.target, 
+                                { opacity: 0, x: xVal, y: yVal },
+                                { opacity: 1, x: 0, y: 0, duration: 0.6, ease: "back.out(1.2)" }
+                            );
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, {
+                    root: aboutContainer, 
+                    threshold: 0.1
+                });
+
+                items.forEach(item => observer.observe(item));
+            };
+
+            // --- WORK SECTION OBSERVER ---
+            const observeWorkItems = () => {
+                const workContainer = document.getElementById('work');
+                if (!workContainer) return;
+                const items = workContainer.querySelectorAll('.work-reveal');
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry, i) => {
+                        if(entry.isIntersecting) {
+                            const xStart = i % 2 === 0 ? -30 : 30;
+                            gsap.fromTo(entry.target, 
+                                { opacity: 0, x: xStart, y: 30 }, 
+                                { opacity: 1, x: 0, y: 0, duration: 0.5, ease: 'back.out(1)' }
+                            );
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+                items.forEach(item => observer.observe(item));
+            };
+
+            // --- CONTACT SECTION OBSERVER ---
+            const observeContactItems = () => {
+                 const contactContainer = document.getElementById('contact');
+                 if (!contactContainer) return;
+                 const items = contactContainer.querySelectorAll('.genz-reveal');
+                 const observer = new IntersectionObserver((entries) => {
+                     entries.forEach(entry => {
+                         if(entry.isIntersecting) {
+                             gsap.fromTo(entry.target, 
+                                 { opacity: 0, y: 30 }, 
+                                 { opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.2)" }
+                             );
+                             observer.unobserve(entry.target);
+                         }
+                     });
+                 }, { threshold: 0.1 });
+                 items.forEach(item => observer.observe(item));
+            };
+
+
+            // --- GLASS CARD SPOTLIGHT ---
+            const cards = document.querySelectorAll('.glass-card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+                });
+            });
+
+            window.router = function(pageId) {
+                if (pageId === currentPage || isAnimating) return;
+                isAnimating = true;
+                const oldPage = currentPage;
+                currentPage = pageId;
+                updateNavState(pageId);
+                if (window.setBotState) {
+                    if (pageId === 'home') { window.setBotState('home'); } else { window.setBotState('other'); }
+                }
+                
+                // --- LOADING SCREEN LOGIC (ONLY FOR ABOUT) ---
+                if (pageId === 'about') {
+                    const loader = document.getElementById('about-loader');
+                    const aboutPage = document.getElementById('about');
+                    
+                    loader.classList.add('active');
+                    aboutPage.style.overflowY = 'hidden'; 
+                    
+                    setTimeout(() => {
+                        loader.classList.remove('active');
+                        aboutPage.style.overflowY = 'auto'; 
+                        
+                        animatePageOut(oldPage, () => {
+                            document.getElementById(oldPage).classList.remove('active');
+                            const newPageEl = document.getElementById(pageId);
+                            newPageEl.classList.add('active');
+                            newPageEl.scrollTop = 0;
+                            
+                            setTimeout(observeAboutMotion, 100);
+                            
+                            animatePageIn(pageId, () => { isAnimating = false; });
+                        });
+                    }, 1500); 
+                    return; 
+                }
+
+                // --- LOADING SCREEN LOGIC (ONLY FOR WORK) ---
+                if (pageId === 'work') {
+                    const loader = document.getElementById('work-loader');
+                    const workPage = document.getElementById('work');
+                    
+                    loader.classList.add('active');
+                    workPage.style.overflowY = 'hidden';
+
+                    setTimeout(() => {
+                        loader.classList.remove('active');
+                        workPage.style.overflowY = 'auto';
+
+                        animatePageOut(oldPage, () => {
+                            document.getElementById(oldPage).classList.remove('active');
+                            const newPageEl = document.getElementById(pageId);
+                            newPageEl.classList.add('active');
+                            newPageEl.scrollTop = 0;
+                            
+                            setTimeout(observeWorkItems, 100);
+
+                            animatePageIn(pageId, () => { isAnimating = false; });
+                        });
+                    }, 1500);
+
+                    return;
+                }
+
+                animatePageOut(oldPage, () => {
+                    document.getElementById(oldPage).classList.remove('active');
+                    const newPageEl = document.getElementById(pageId);
+                    newPageEl.classList.add('active');
+                    newPageEl.scrollTop = 0;
+                    if(pageId === 'contact') setTimeout(observeContactItems, 100);
+                    animatePageIn(pageId, () => { isAnimating = false; });
+                });
+            };
+
+            function updateNavState(pageId) {
+                document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+                const activeBtn = document.getElementById(`nav-${pageId}`);
+                if (activeBtn) {
+                    activeBtn.classList.add('active');
+                    const indicator = document.getElementById('nav-indicator');
+                    const rect = activeBtn.getBoundingClientRect();
+                    const navRect = activeBtn.closest('.flex').getBoundingClientRect();
+                    gsap.to(indicator, { left: rect.left - navRect.left, width: rect.width, duration: 0.5, ease: "elastic.out(1, 0.7)" });
+                }
+            }
+
+            document.querySelectorAll('.scramble-text').forEach(btn => {
+                btn.addEventListener('mouseenter', () => {
+                    if (btn.classList.contains('active')) return;
+                    gsap.to(btn, { duration: 0.5, text: { value: btn.getAttribute('data-text'), delimiter: "", scrambleText: { chars: "01", speed: 0.3 } }, ease: "none" });
+                });
+                btn.addEventListener('mouseleave', () => { btn.innerText = btn.getAttribute('data-text'); });
+            });
+
+            function animatePageOut(pageId, onComplete) {
+                gsap.to(document.getElementById(pageId), { opacity: 0, scale: 0.95, filter: "blur(10px)", duration: 0.5, ease: "power2.inOut", onComplete: onComplete });
+            }
+
+            function animatePageIn(pageId, onComplete) {
+                const el = document.getElementById(pageId);
+                gsap.set(el, { y: 50, opacity: 0, scale: 1.05, filter: "blur(20px)" });
+                gsap.to(el, { y: 0, opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.8, ease: "power2.out" });
+                if (pageId === 'home') {
+                    gsap.fromTo("#home .animate-home", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, stagger: 0.1, ease: "power3.out", delay: 0.1 });
+                } else {
+                    gsap.fromTo(`#${pageId} .page-title`, { y: 50, opacity: 0, rotateX: -20 }, { y: 0, opacity: 1, rotateX: 0, duration: 1.2, ease: "back.out(1.2)", delay: 0.2 });
+                    // Generic animation for non-About/Work pages
+                    if(pageId !== 'about' && pageId !== 'work') {
+                        const genericContent = document.querySelectorAll(`#${pageId} .page-content`);
+                        if(genericContent.length > 0) {
+                            gsap.fromTo(genericContent, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, stagger: 0.1, ease: "power3.out", delay: 0.3, onComplete: onComplete });
+                        } else if (onComplete) onComplete();
+                    } else if (onComplete) onComplete();
+                }
+                if(onComplete && pageId === 'home') setTimeout(onComplete, 1200);
+            }
+
+            // --- THREE.JS SCENE ---
+            const initScene = () => {
+                const container = document.getElementById('webgl-container');
+                if (!container) return;
+                const scene = new THREE.Scene();
+                const cameraBG = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+                const cameraFG = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                cameraFG.position.set(0, 0, 7); 
+                const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.autoClear = false;
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); 
+                container.appendChild(renderer.domElement);
+                
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+                scene.add(ambientLight);
+                const keyLight = new THREE.DirectionalLight(0xffffff, 1);
+                keyLight.position.set(5, 5, 5);
+                scene.add(keyLight);
+                // Rim Light: Gold
+                const rimLight = new THREE.SpotLight(0xFFD700, 2);
+                rimLight.position.set(-5, 5, -5);
+                rimLight.lookAt(0,0,0);
+                scene.add(rimLight);
+
+                const mouse = new THREE.Vector2(0.5, 0.5);
+                let targetMouse = new THREE.Vector2(0.5, 0.5);
+                let mouseX = 0, mouseY = 0;
+                
+                // Mouse Movement
+                window.addEventListener('mousemove', (e) => {
+                    targetMouse.x = e.clientX / window.innerWidth;
+                    targetMouse.y = 1.0 - (e.clientY / window.innerHeight);
+                    mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                    mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+                });
+
+                // Touch Movement
+                window.addEventListener('touchmove', (e) => {
+                    const touch = e.touches[0];
+                    targetMouse.x = touch.clientX / window.innerWidth;
+                    targetMouse.y = 1.0 - (touch.clientY / window.innerHeight);
+                    mouseX = (touch.clientX / window.innerWidth) * 2 - 1;
+                    mouseY = -(touch.clientY / window.innerHeight) * 2 + 1;
+                });
+
+                const bgMaterial = new THREE.ShaderMaterial({
+                    uniforms: { u_time: { value: 0.0 }, u_mouse: { value: mouse }, u_resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) } },
+                    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position, 1.0); }`,
+                    fragmentShader: `
+                        uniform float u_time; uniform vec2 u_mouse; varying vec2 vUv;
+                        vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
+                        float snoise(vec2 v){ const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439); vec2 i = floor(v + dot(v, C.yy)); vec2 x0 = v - i + dot(i, C.xx); vec2 i1; i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0); vec4 x12 = x0.xyxy + C.xxzz; x12.xy -= i1; i = mod((i), 289.0); vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0)); vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0); m = m*m; m = m*m; vec3 x = 2.0 * fract(p * C.www) - 1.0; vec3 h = abs(x) - 0.5; vec3 ox = floor(x + 0.5); vec3 a0 = x - ox; m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h); vec3 g; g.x = a0.x * x0.x + h.x * x0.y; g.yz = a0.yz * x12.xz + h.yz * x12.yw; return 130.0 * dot(m, g); }
+                        void main() {
+                            vec2 st = vUv;
+                            // NEW PREMIUM PALETTE: Dark Red, Maroon, Gold
+                            vec3 c1 = vec3(0.02, 0.0, 0.0);  // Deep Black-Red Base
+                            vec3 c2 = vec3(0.7, 0.5, 0.1);   // Muted Gold
+                            vec3 c3 = vec3(0.5, 0.0, 0.0);   // Deep Maroon
+                            vec3 c4 = vec3(1.0, 0.8, 0.2);   // Bright Gold Highlight
+                            
+                            float t = u_time * 0.08; float n = snoise(vec2(st.x * 1.5 + t, st.y * 1.5 - t)); float d = distance(st, u_mouse); float r = sin(d * 12.0 - u_time * 2.0) * exp(-d * 3.0); float p = snoise(vec2(st.x * 0.8 + n * 0.5 + r * 0.2, st.y * 0.8));
+                            vec3 col = mix(c1, c2, p * 0.5 + 0.5); col = mix(col, c3, n * 0.4 + 0.2); col = mix(col, c4, smoothstep(0.7, 0.9, p) * 0.4);
+                            gl_FragColor = vec4(col * (1.0 - smoothstep(0.2, 1.8, distance(st, vec2(0.5)))), 1.0);
+                        }
+                    `
+                });
+                const bgPlane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMaterial);
+                const sceneBG = new THREE.Scene();
+                sceneBG.add(bgPlane);
+
+                const botGroup = new THREE.Group();
+                botGroup.position.set(0, 0.5, 0);
+                scene.add(botGroup);
+
+                const shellMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0.1, clearcoat: 1.0 });
+                const darkGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.0, metalness: 0.8, transmission: 0.2, transparent: true });
+
+                const headGeo = new THREE.SphereGeometry(2.0, 64, 64);
+                headGeo.scale(1.2, 1, 1);
+                const headMesh = new THREE.Mesh(headGeo, shellMat);
+                botGroup.add(headMesh);
+
+                const visorGeo = new THREE.SphereGeometry(1.95, 64, 64, 0, Math.PI * 2, 0, Math.PI * 0.35);
+                visorGeo.scale(1.2, 1, 1);
+                visorGeo.rotateX(-Math.PI / 2);
+                visorGeo.translate(0, 0, 0.1);
+                const visorMesh = new THREE.Mesh(visorGeo, darkGlassMat);
+                visorMesh.rotation.x = Math.PI / 2;
+                visorMesh.position.z = 0.05;
+                botGroup.add(visorMesh);
+
+                const faceCanvas = document.createElement('canvas');
+                faceCanvas.width = 1024;
+                faceCanvas.height = 1024;
+                const ctx = faceCanvas.getContext('2d');
+                const faceTexture = new THREE.CanvasTexture(faceCanvas);
+                faceTexture.center.set(0.5, 0.5);
+                
+                const faceMat = new THREE.MeshBasicMaterial({ map: faceTexture, transparent: true, opacity: 1.0, depthTest: false, blending: THREE.NormalBlending });
+                const facePlaneGeo = new THREE.PlaneGeometry(2.5, 1.5);
+                const facePlane = new THREE.Mesh(facePlaneGeo, faceMat);
+                facePlane.position.z = 1.9;
+                facePlane.renderOrder = 999;
+                botGroup.add(facePlane);
+
+                const earGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.2, 32);
+                earGeo.rotateZ(Math.PI / 2);
+                const earLeft = new THREE.Mesh(earGeo, shellMat);
+                earLeft.position.set(-2.4, 0, 0);
+                const earRight = new THREE.Mesh(earGeo, shellMat);
+                earRight.position.set(2.4, 0, 0);
+                botGroup.add(earLeft);
+                botGroup.add(earRight);
+
+                let blinkState = 1.0, lookX = 0, lookY = 0;
+                function drawProFace(expression, time) {
+                    ctx.clearRect(0, 0, 1024, 1024);
+                    // Updated Face Colors: Gold, Red
+                    const baseColor = expression === 'dizzy' ? '#FF0000' : (expression === 'happy' ? '#FFD700' : '#FFD700'); 
+                    ctx.shadowBlur = 60;
+                    ctx.shadowColor = '#FFD700'; // Gold Glow
+                    ctx.fillStyle = baseColor;
+                    ctx.strokeStyle = baseColor;
+                    ctx.lineWidth = 30;
+                    ctx.lineCap = 'round';
+
+                    const centerX = 512, centerY = 512, eyeSpacing = 220, eyeW = 130, eyeH = 180 * blinkState;
+                    const lx = centerX - eyeSpacing + lookX * 60;
+                    const ly = centerY + lookY * 60;
+                    const rx = centerX + eyeSpacing + lookX * 60;
+                    const ry = centerY + lookY * 60;
+
+                    if (expression === 'neutral') {
+                        ctx.beginPath(); ctx.ellipse(lx, ly, eyeW, eyeH, 0, 0, Math.PI*2); ctx.fill();
+                        ctx.beginPath(); ctx.ellipse(rx, ry, eyeW, eyeH, 0, 0, Math.PI*2); ctx.fill();
+                    } else if (expression === 'happy') {
+                        ctx.beginPath(); ctx.arc(lx, ly + 20, eyeW, Math.PI, 0); ctx.stroke();
+                        ctx.beginPath(); ctx.arc(rx, ry + 20, eyeW, Math.PI, 0); ctx.stroke();
+                    } else if (expression === 'dizzy') {
+                        const s = 90;
+                        ctx.beginPath(); ctx.moveTo(lx - s, ly - s); ctx.lineTo(lx + s, ly + s); ctx.moveTo(lx + s, ly - s); ctx.lineTo(lx - s, ly + s); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(rx - s, ry - s); ctx.lineTo(rx + s, ry + s); ctx.moveTo(rx + s, ry - s); ctx.lineTo(rx - s, ry + s); ctx.stroke();
+                    }
+                    faceTexture.needsUpdate = true;
+                }
+
+                let currentExpression = 'neutral', isDizzy = false;
+                const memeBubble = document.getElementById('meme-bubble');
+                const bubbleText = document.getElementById('bubble-text');
+                const bubblePos3D = new THREE.Vector3();
+                const raycaster = new THREE.Raycaster();
+                const rayMouse = new THREE.Vector2();
+
+                const slapMessages = ["CRITICAL ERROR.", "PLEASE DO NOT TOUCH.", "DIAGNOSTIC FAILED.", "REBOOTING UI...", "SYSTEM BREACH."];
+                const idleMessages = [
+                    "Hi 👋 I’m Ishaan’s bot. IIT brain. IIM dreams. Startup delusions.",
+                    "Welcome. Built with caffeine, curiosity, and questionable life choices.",
+                    "This portfolio was compiled after many Ctrl + C… of life lessons.",
+                    "IIT Madras + IIM Bangalore = This website (and mild overthinking).",
+                    "Warning ⚠️ Founder mindset detected. Proceed with curiosity.",
+                    "Not a chatbot. Just Ishaan’s intrusive thoughts, automated.",
+                    "From data to decisions—because vibes need validation.",
+                    "Learning > Coding > Pitching > Repeat.",
+                    "Powered by Python, PowerPoints, and pressure.",
+                    "If curiosity had a resume, this would be it.",
+                    "Engineering logic. Business intuition. Startup confusion.",
+                    "Still in beta. Constantly iterating.",
+                    "Built projects, broke assumptions, rebuilt confidence.",
+                    "More experiments than excuses.",
+                    "Thinking in frameworks. Executing in chaos.",
+                    "Case studies trained me. Curiosity drives me.",
+                    "Turning ‘what if?’ into ‘why not?’",
+                    "Smart enough to calculate. Curious enough to explore.",
+                    "Designed for learning. Optimized for impact.",
+                    "Scroll ahead. The grind gets interesting."
+                ];
+
+                // INTRO: Hi I'm Ping
+                if (!sessionStorage.getItem('pingIntroShown')) {
+                     setTimeout(() => {
+                        bubbleText.innerHTML = "Hi, I'm Ping 👋<br>I'm the PA of Ishaan Jha.";
+                        memeBubble.style.borderColor = '#FFD700';
+                        memeBubble.querySelector('.author').style.color = '#FFD700';
+                        memeBubble.classList.add('visible');
+                        
+                        setTimeout(() => {
+                             memeBubble.classList.remove('visible');
+                             sessionStorage.setItem('pingIntroShown', 'true');
+                        }, 5000);
+                     }, 1000);
+                }
+
+                function showMessage(text, color = '#FFD700') {
+                    bubbleText.innerText = text;
+                    memeBubble.style.borderColor = color;
+                    memeBubble.querySelector('.author').style.color = color;
+                    memeBubble.classList.add('visible');
+                    clearTimeout(window.msgTimeout);
+                    window.msgTimeout = setTimeout(() => { memeBubble.classList.remove('visible'); }, 4000); 
+                }
+
+                window.addEventListener('click', (e) => {
+                    // Check if it's a link/button click
+                    if(e.target.closest('a') || e.target.closest('button')) {
+                         currentExpression = 'happy';
+                         setTimeout(() => { if(!isDizzy) currentExpression = 'neutral'; }, 2000);
+                         return;
+                    }
+                
+                    rayMouse.x = mouseX; rayMouse.y = mouseY; 
+                    raycaster.setFromCamera(mouse, cameraFG);
+                    const intersects = raycaster.intersectObjects(botGroup.children, true);
+                    if (intersects.length > 0 && !isDizzy) {
+                        isDizzy = true; currentExpression = 'dizzy';
+                        showMessage(slapMessages[Math.floor(Math.random() * slapMessages.length)], '#FF0000');
+                        gsap.to(botGroup.rotation, { z: 0.2, y: "+=0.5", duration: 0.05, yoyo: true, repeat: 5, onComplete: () => { isDizzy = false; currentExpression = 'neutral'; gsap.to(botGroup.rotation, { z: 0, duration: 0.5 }); } });
+                    }
+                });
+
+                setInterval(() => {
+                    if (currentExpression === 'neutral') { gsap.to({ v: 1 }, { v: 0, duration: 0.1, yoyo: true, repeat: 1, onUpdate: function() { blinkState = this.targets()[0].v; } }); }
+                }, 3500);
+                
+                // Idle State Logic
+                let lastInteractionTime = Date.now();
+                window.addEventListener('mousemove', () => { lastInteractionTime = Date.now(); if(currentExpression === 'sad') currentExpression = 'neutral'; });
+                
+                setInterval(() => {
+                     if(Date.now() - lastInteractionTime > 8000 && currentExpression === 'neutral' && !isDizzy) {
+                         currentExpression = 'sad'; // Actually render sad face
+                     }
+                }, 1000);
+                
+                // Add Sad Face Drawing Logic Update
+                const origDraw = drawProFace;
+                drawProFace = function(expression, time) {
+                    if (expression === 'sad') {
+                         ctx.clearRect(0, 0, 1024, 1024);
+                         const baseColor = '#FFD700'; 
+                         ctx.shadowBlur = 60; ctx.shadowColor = baseColor; ctx.fillStyle = baseColor; ctx.strokeStyle = baseColor; ctx.lineWidth = 30; ctx.lineCap = 'round';
+                         
+                         const centerX = 512, centerY = 512, eyeSpacing = 220, eyeW = 130;
+                         const lx = centerX - eyeSpacing + lookX * 60;
+                         const ly = centerY + lookY * 60;
+                         const rx = centerX + eyeSpacing + lookX * 60;
+                         const ry = centerY + lookY * 60;
+                         
+                         // Sad Arcs (Inverted Happy)
+                         ctx.beginPath();
+                         ctx.arc(lx, ly + 60, eyeW, Math.PI, 0, true); 
+                         ctx.stroke();
+                         ctx.beginPath();
+                         ctx.arc(rx, ry + 60, eyeW, Math.PI, 0, true); 
+                         ctx.stroke();
+                         
+                         faceTexture.needsUpdate = true;
+                         return;
+                    }
+                    origDraw(expression, time);
+                };
+
+
+                const homeSection = document.getElementById('home');
+                homeSection.addEventListener('scroll', () => {
+                    const scrollY = homeSection.scrollTop;
+                    let opacity = 1 - (scrollY / (window.innerHeight * 0.8));
+                    if (opacity < 0) opacity = 0;
+                    container.style.opacity = opacity;
+                    botGroup.position.y = 0.5 - (scrollY * 0.005); 
+                });
+
+                window.setBotState = (state) => {
+                    if(state === 'home') { gsap.to(botGroup.scale, {x:1, y:1, z:1, duration: 0.8, ease: "back.out(1.7)"}); } 
+                    else { gsap.to(botGroup.scale, {x:0, y:0, z:0, duration: 0.5, ease: "power2.in"}); }
+                }
+
+                const animate = () => {
+                    const time = bgMaterial.uniforms.u_time.value += 0.01;
+                    // Heavier inertia (0.06)
+                    mouse.x += (targetMouse.x - mouse.x) * 0.06;
+                    mouse.y += (targetMouse.y - mouse.y) * 0.06;
+                    bgMaterial.uniforms.u_mouse.value = mouse;
+
+                    lookX += (mouseX - lookX) * 0.1;
+                    lookY += (-mouseY - lookY) * 0.1;
+                    
+                    botGroup.rotation.y = mouseX * 0.8; 
+                    // FIXED: Inverted vertical look logic
+                    botGroup.rotation.x = -mouseY * 0.8; 
+                    
+                    // Idle Sway
+                    if (currentExpression === 'neutral' || currentExpression === 'sad') {
+                         botGroup.rotation.z = Math.sin(time * 0.5) * 0.05;
+                         botGroup.position.y = 0.5 + Math.sin(time * 1.5) * 0.05;
+                    }
+
+                    raycaster.setFromCamera(mouse, cameraFG);
+                    const intersects = raycaster.intersectObject(headMesh);
+                    
+                    if (intersects.length > 0 && !isDizzy) { 
+                        if (currentExpression !== 'happy') { currentExpression = 'happy'; } 
+                    } else if (!isDizzy && currentExpression === 'happy') { 
+                        currentExpression = 'neutral'; 
+                    }
+
+                    drawProFace(currentExpression, time);
+
+                    headMesh.getWorldPosition(bubblePos3D);
+                    bubblePos3D.y += 2.0; bubblePos3D.x += 2.2; 
+                    bubblePos3D.project(cameraFG);
+                    
+                    const bx = (bubblePos3D.x * .5 + .5) * window.innerWidth;
+                    const by = (bubblePos3D.y * -.5 + .5) * window.innerHeight;
+                    memeBubble.style.left = `${bx}px`; memeBubble.style.top = `${by}px`;
+
+                    renderer.clear();
+                    renderer.render(sceneBG, cameraBG);
+                    renderer.clearDepth();
+                    renderer.render(scene, cameraFG);
+                    requestAnimationFrame(animate);
+                };
+                animate();
+
+                setInterval(() => {
+                    if (!isDizzy && currentPage === 'home' && sessionStorage.getItem('pingIntroShown')) {
+                        showMessage(idleMessages[Math.floor(Math.random() * idleMessages.length)]);
+                    }
+                }, 8000); // Slower idle chatter
+
+                window.addEventListener('resize', () => {
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                    bgMaterial.uniforms.u_resolution.value.set(window.innerWidth, window.innerHeight);
+                    cameraFG.aspect = window.innerWidth / window.innerHeight;
+                    cameraFG.updateProjectionMatrix();
+                    
+                    // Handle mobile scaling of bot
+                    if (window.innerWidth < 768) {
+                        botGroup.scale.set(0.6, 0.6, 0.6);
+                    } else {
+                        botGroup.scale.set(1, 1, 1);
+                    }
+                });
+                
+                // Initial check
+                if (window.innerWidth < 768) {
+                    botGroup.scale.set(0.6, 0.6, 0.6);
+                }
+            };
+            if (typeof THREE !== 'undefined') initScene();
+
+            const cursorDot = document.querySelector('.cursor-dot');
+            const cursorOutline = document.querySelector('.cursor-outline');
+            window.addEventListener('mousemove', (e) => {
+                const posX = e.clientX; const posY = e.clientY;
+                cursorDot.style.left = `${posX}px`; cursorDot.style.top = `${posY}px`;
+                cursorOutline.animate({ left: `${posX}px`, top: `${posY}px` }, { duration: 800, fill: "forwards" }); 
+            });
+            document.querySelectorAll('.hover-magnetic').forEach(el => {
+                el.addEventListener('mouseenter', () => { document.body.classList.add('hovering'); gsap.to(el, { scale: 1.1, duration: 0.5, ease: "power2.out" }); });
+                el.addEventListener('mouseleave', () => { document.body.classList.remove('hovering'); gsap.to(el, { scale: 1, duration: 0.5 }); });
+            });
+        });
+    </script>
+</body>
+</html>
