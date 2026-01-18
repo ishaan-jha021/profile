@@ -43,32 +43,85 @@
             pointer-events: none;
         }
 
-        /* Custom Cursor - GOLD Theme */
+        /* --- 3D AVATAR CURSOR --- */
         @media (hover: none) {
-            .cursor-dot, .cursor-outline { display: none; }
+            #cursor-root { display: none; }
             body { cursor: auto; }
         }
 
-        .cursor-dot, .cursor-outline {
+        #cursor-root {
             position: fixed;
             top: 0;
             left: 0;
-            transform: translate(-50%, -50%);
-            border-radius: 50%;
-            z-index: 9999;
+            width: 40px;
+            height: 40px;
             pointer-events: none;
-            mix-blend-mode: normal; /* Better visibility for gold */
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            perspective: 600px;
+            transition: transform 0.1s ease-out; /* Smooth follow for the container */
         }
-        .cursor-dot { width: 10px; height: 10px; background-color: #FFD700; box-shadow: 0 0 10px #FFD700; }
-        .cursor-outline {
-            width: 40px; height: 40px;
-            border: 1.5px solid rgba(255, 215, 0, 0.6);
+
+        .cursor-cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: cubeSpin 4s linear infinite;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        body.hovering .cursor-outline {
-            width: 80px; height: 80px;
-            background-color: rgba(255, 215, 0, 0.1);
-            backdrop-filter: blur(2px);
-            border-color: #FFD700;
+
+        /* Faces of the Data Core */
+        .face {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 215, 0, 0.05); /* Faint gold fill */
+            border: 1px solid rgba(255, 215, 0, 0.6); /* Gold wireframe */
+            top: 10px; left: 10px; /* Center in the 40px container */
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        /* 3D Positioning */
+        .face.front  { transform: translateZ(10px); }
+        .face.back   { transform: rotateY(180deg) translateZ(10px); }
+        .face.right  { transform: rotateY(90deg) translateZ(10px); }
+        .face.left   { transform: rotateY(-90deg) translateZ(10px); }
+        .face.top    { transform: rotateX(90deg) translateZ(10px); }
+        .face.bottom { transform: rotateX(-90deg) translateZ(10px); }
+
+        @keyframes cubeSpin {
+            0% { transform: rotateX(0deg) rotateY(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        /* --- CURSOR STATES --- */
+        
+        /* 1. Scrolling: Spin Fast */
+        #cursor-root.scrolling .cursor-cube {
+            animation-duration: 0.5s; /* Turbo spin */
+            transform: scale(0.8);
+        }
+
+        /* 2. Hovering Links: Expand and Stabilize */
+        body.hovering #cursor-root .cursor-cube {
+            transform: scale(1.5);
+            animation-duration: 8s; /* Slow, deliberate spin */
+        }
+        body.hovering .face {
+            border-color: #fff; /* White highlight */
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* 3. Clicking: Contract and Pulse Red */
+        #cursor-root.clicking .cursor-cube {
+            transform: scale(0.6) rotateZ(45deg);
+        }
+        #cursor-root.clicking .face {
+            border-color: #FF4500; /* Angry Red */
+            background: rgba(255, 69, 0, 0.3);
+            box-shadow: 0 0 20px #FF4500;
         }
 
         /* Speech Bubble - Premium Dark */
@@ -245,14 +298,7 @@
             width: 100%;
             justify-content: center;
         }
-        /* REMOVED DASHED LINES */
-        /* .interaction-hint::before, .interaction-hint::after {
-            content: '';
-            width: 20px;
-            height: 1px;
-            background: #FFD700;
-            box-shadow: 0 0 5px rgba(255, 215, 0, 0.3);
-        } */
+        
         @keyframes pulseHint {
             0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(0.95); }
             50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
@@ -261,7 +307,6 @@
         /* Mobile Adjustments */
         @media (min-width: 768px) {
             .interaction-hint { font-size: 0.8rem; gap: 15px; }
-            /* .interaction-hint::before, .interaction-hint::after { width: 40px; } */
             #meme-bubble { font-size: 0.9rem; max-width: 320px; }
             .page-container::-webkit-scrollbar { width: 6px; }
             .nav-item { padding: 0.5rem 1rem; }
@@ -455,6 +500,81 @@
             0%, 100% { transform: scale(1); opacity: 1; }
             50% { transform: scale(1.5); opacity: 0.5; }
         }
+
+        /* --- NEW CREATIVE STYLES --- */
+        
+        /* 1. Tactical Grid for About */
+        .retro-grid {
+            background-image: linear-gradient(rgba(255, 215, 0, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 215, 0, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
+        }
+
+        /* 2. Tech Card Corners */
+        .tech-corners {
+            position: absolute;
+            width: 100%; height: 100%; top: 0; left: 0; pointer-events: none;
+        }
+        .tech-corners::before, .tech-corners::after {
+            content: ''; position: absolute; width: 10px; height: 10px;
+            border-color: rgba(255,255,255,0.3); border-style: solid; transition: all 0.3s;
+        }
+        .tech-corners::before { top: 0; left: 0; border-width: 2px 0 0 2px; }
+        .tech-corners::after { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+        .genz-card:hover .tech-corners::before { width: 100%; height: 100%; border-color: #FFD700; }
+        .genz-card:hover .tech-corners::after { width: 100%; height: 100%; border-color: #FFD700; }
+
+        /* 3. Scanlines for Data Cards */
+        .scanlines::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* 4. Work Timeline */
+        .timeline-container {
+            position: relative;
+            border-left: 2px solid rgba(255, 215, 0, 0.2); /* Faint gold line */
+            padding-left: 2rem;
+            margin-left: 1rem;
+        }
+        .timeline-node {
+            position: absolute;
+            left: -2.6rem;
+            top: 2rem;
+            width: 1rem;
+            height: 1rem;
+            background: #000;
+            border: 2px solid #FFD700;
+            border-radius: 50%;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+        .genz-card:hover + .timeline-node, 
+        .timeline-container .genz-card:hover ~ .timeline-node {
+             /* This selector doesn't quite work for parents, handled via JS or structure tweak if needed, but direct hover is fine */
+        }
+        .timeline-wrapper:hover .timeline-node {
+            background: #FFD700;
+            box-shadow: 0 0 15px #FFD700;
+        }
+        
+        .id-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            color: rgba(255, 255, 255, 0.3);
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
     </style>
 </head>
 <body>
@@ -482,9 +602,17 @@
         </p>
     </div>
 
-    <!-- Cursor -->
-    <div class="cursor-dot"></div>
-    <div class="cursor-outline"></div>
+    <!-- 3D Avatar Cursor -->
+    <div id="cursor-root">
+        <div class="cursor-cube">
+            <div class="face front"></div>
+            <div class="face back"></div>
+            <div class="face right"></div>
+            <div class="face left"></div>
+            <div class="face top"></div>
+            <div class="face bottom"></div>
+        </div>
+    </div>
 
     <!-- Navigation (Persistent & High-Contrast) -->
     <nav class="fixed top-0 left-0 w-full z-50 nav-container">
@@ -549,6 +677,9 @@
     <section id="about" class="page-container">
         <div class="relative max-w-6xl mx-auto px-6 md:px-12 py-24 z-10">
             
+            <!-- TACTICAL GRID BACKGROUND -->
+            <div class="absolute inset-0 retro-grid pointer-events-none z-0"></div>
+
             <div class="motion-blob blob-1"></div>
             <div class="motion-blob blob-2"></div>
             <div class="motion-blob blob-3"></div>
@@ -570,19 +701,21 @@
             </div>
 
             <!-- What I Do -->
-            <div class="mb-32">
+            <div class="mb-32 relative z-10">
                 <div class="flex items-center gap-4 mb-10 genz-reveal" data-dir="left">
                     <div class="w-4 h-4 bg-yellow-500 rotate-45 border border-black"></div>
                     <h3 class="text-xl font-bold font-mono text-yellow-500 uppercase tracking-widest">Core Focus</h3>
                     <div class="h-1 bg-yellow-500 w-full flex-grow"></div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div class="genz-card variant-gold p-8 rounded-lg transform rotate-1 genz-reveal" data-dir="bottom">
+                    <div class="genz-card variant-gold p-8 rounded-lg transform rotate-1 genz-reveal scanlines" data-dir="bottom">
+                        <div class="tech-corners"></div> <!-- VISUAL UPGRADE -->
                         <h4 class="text-3xl font-bold text-white mb-2">Lead Generation & Sales</h4>
                         <p class="text-gray-400 text-sm font-mono">LinkedIn Sales Navigator, Cold Email Automation (Apollo.io), and high-volume outreach.</p>
                         <div class="absolute top-2 right-2 w-3 h-3 bg-white rounded-full"></div>
                     </div>
-                    <div class="genz-card variant-maroon p-8 rounded-lg transform -rotate-1 mt-4 md:mt-0 genz-reveal" data-dir="bottom" style="transition-delay: 0.1s">
+                    <div class="genz-card variant-maroon p-8 rounded-lg transform -rotate-1 mt-4 md:mt-0 genz-reveal scanlines" data-dir="bottom" style="transition-delay: 0.1s">
+                        <div class="tech-corners"></div> <!-- VISUAL UPGRADE -->
                         <h4 class="text-3xl font-bold text-white mb-2">Digital Strategy & Analytics</h4>
                         <p class="text-gray-400 text-sm font-mono">Social Media Analytics, SEO, Python (Pandas/NumPy), and Data-Driven Optimization.</p>
                         <div class="absolute bottom-2 right-2 w-0 h-0 border-l-[10px] border-l-transparent border-t-[10px] border-t-white border-r-[10px] border-r-transparent"></div>
@@ -591,7 +724,7 @@
             </div>
 
             <!-- Experience -->
-            <div class="mb-32">
+            <div class="mb-32 relative z-10">
                 <div class="flex items-center gap-4 mb-10 genz-reveal" data-dir="right">
                      <div class="h-1 bg-red-800 w-12"></div>
                     <h3 class="text-xl font-bold font-mono text-red-700 uppercase tracking-widest">Experience</h3>
@@ -601,7 +734,8 @@
                 <div class="space-y-12">
                     <!-- Feeding Trends -->
                     <div class="genz-card variant-gold p-8 rounded-lg relative transform rotate-1 genz-reveal" data-dir="right">
-                        <div class="absolute -top-3 -left-3 genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-3deg;">DEC 2025 - PRESENT</div>
+                        <div class="tech-corners"></div>
+                        <div class="absolute -top-3 -left-3 genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-3deg;">DEC 2025 - JAN 2026</div>
                         <h4 class="text-4xl md:text-6xl font-bold text-white mb-2">Feeding Trends</h4>
                         <p class="text-sm font-mono text-gray-400 mb-6 uppercase tracking-wider border-b border-gray-800 pb-2 inline-block">Operations Intern (Remote)</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
@@ -614,6 +748,7 @@
 
                     <!-- Trade Ved -->
                     <div class="genz-card variant-red p-8 rounded-lg relative genz-reveal" data-dir="left">
+                        <div class="tech-corners"></div>
                         <div class="absolute -top-3 -right-3 genz-sticker" style="--sticker-bg:#991B1B; --sticker-text:#fff; --sticker-rot:5deg;">AUG 2025 - SEP 2025</div>
                         <h4 class="text-4xl md:text-6xl font-bold text-white mb-2">Trade Ved</h4>
                         <p class="text-sm font-mono text-gray-400 mb-6 uppercase tracking-wider border-b border-gray-800 pb-2 inline-block">Growth & Marketing Intern (Remote)</p>
@@ -628,7 +763,7 @@
             </div>
 
             <!-- Strengths & Mindset -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 pb-24">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 pb-24 relative z-10">
                 <div class="genz-reveal" data-dir="bottom">
                     <h3 class="text-3xl font-bold text-white mb-8 border-l-4 border-red-800 pl-4">Skills & Tools</h3>
                     <ul class="space-y-4">
@@ -648,6 +783,7 @@
                 </div>
                 
                 <div class="genz-card variant-charcoal p-8 rounded-lg transform -rotate-1 flex flex-col justify-between genz-reveal" data-dir="bottom" style="transition-delay: 0.2s">
+                    <div class="tech-corners"></div>
                     <div>
                         <h3 class="text-3xl font-bold text-white mb-6">How I Think</h3>
                         <p class="text-gray-300 leading-relaxed mb-8 font-mono text-sm">
@@ -673,81 +809,105 @@
         <div class="max-w-4xl mx-auto px-6 md:px-12 py-12 pt-24 md:pt-32">
             <h1 class="text-5xl md:text-9xl font-bold mb-16 opacity-0 page-title text-white text-center md:text-left drop-shadow-[4px_4px_0px_#FFD700]">Selected Work.</h1>
             
-            <div class="space-y-12 pb-32">
+            <div class="space-y-12 pb-32 timeline-container"> <!-- ADDED TIMELINE CLASS -->
                 
                 <!-- 1. Feeding Trends -->
-                <div class="genz-card variant-gold p-8 rounded-lg work-reveal opacity-0 translate-y-8 transform rotate-1">
-                    <div class="absolute -top-3 -left-3 genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-3deg;">DEC 2025 - JAN 2026</div>
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
-                        <h3 class="text-2xl font-bold text-white">Feeding Trends</h3>
-                        <span class="genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-2deg;">OPERATIONS INTERN</span>
+                <div class="timeline-wrapper relative">
+                    <div class="timeline-node"></div> <!-- ADDED NODE -->
+                    <div class="genz-card variant-gold p-8 rounded-lg work-reveal opacity-0 translate-y-8 transform rotate-1">
+                        <span class="id-badge">[#001]</span>
+                        <div class="absolute -top-3 -left-3 genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-3deg;">DEC 2025 - JAN 2026</div>
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
+                            <h3 class="text-2xl font-bold text-white">Feeding Trends</h3>
+                            <span class="genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-2deg;">OPERATIONS INTERN</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
+                            Led end-to-end management of client social media handles. Executed data-driven strategies for community engagement and analyzed KPIs to optimize posting schedules for maximum organic reach.
+                        </p>
+                        <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                     </div>
-                    <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
-                        Led end-to-end management of client social media handles. Executed data-driven strategies for community engagement and analyzed KPIs to optimize posting schedules for maximum organic reach.
-                    </p>
-                    <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                 </div>
 
                 <!-- 2. Trade Ved -->
-                <div class="genz-card variant-maroon p-8 rounded-lg work-reveal opacity-0 translate-y-8">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
-                        <h3 class="text-2xl font-bold text-white">Trade Ved</h3>
-                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Growth & Marketing</span>
+                <div class="timeline-wrapper relative">
+                    <div class="timeline-node"></div>
+                    <div class="genz-card variant-maroon p-8 rounded-lg work-reveal opacity-0 translate-y-8">
+                        <span class="id-badge">[#002]</span>
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
+                            <h3 class="text-2xl font-bold text-white">Trade Ved</h3>
+                            <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Growth & Marketing</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
+                            Executed high-volume lead generation campaigns via cold outreach. Wrote high-conversion reel scripts and coordinated promotional workshops.
+                        </p>
+                        <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                     </div>
-                    <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
-                        Executed high-volume lead generation campaigns via cold outreach. Wrote high-conversion reel scripts and coordinated promotional workshops.
-                    </p>
-                    <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                 </div>
 
                 <!-- 3. Tesseract Club -->
-                <div class="genz-card variant-red p-8 rounded-lg work-reveal opacity-0 translate-y-8 transform -rotate-1">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
-                        <h3 class="text-2xl font-bold text-white">Tesseract Club (IITM)</h3>
-                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Head of Documentation</span>
+                <div class="timeline-wrapper relative">
+                    <div class="timeline-node"></div>
+                    <div class="genz-card variant-red p-8 rounded-lg work-reveal opacity-0 translate-y-8 transform -rotate-1">
+                        <span class="id-badge">[#003]</span>
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
+                            <h3 class="text-2xl font-bold text-white">Tesseract Club (IITM)</h3>
+                            <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Head of Documentation</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
+                            Led a cross-functional team to produce official documentation for Speaker Conference 2025. Oversaw the research and design lifecycle of key club assets.
+                        </p>
+                        <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                     </div>
-                    <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
-                        Led a cross-functional team to produce official documentation for Speaker Conference 2025. Oversaw the research and design lifecycle of key club assets.
-                    </p>
-                    <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                 </div>
 
                 <!-- 4. Key Achievements -->
-                <div class="genz-card variant-charcoal p-8 rounded-lg work-reveal opacity-0 translate-y-8">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
-                        <h3 class="text-2xl font-bold text-white">Key Achievements</h3>
-                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Awards</span>
+                <div class="timeline-wrapper relative">
+                    <div class="timeline-node"></div>
+                    <div class="genz-card variant-charcoal p-8 rounded-lg work-reveal opacity-0 translate-y-8">
+                        <span class="id-badge">[#004]</span>
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
+                            <h3 class="text-2xl font-bold text-white">Key Achievements</h3>
+                            <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Awards</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
+                            <span class="block mb-2">• <strong>Winner - Big Bull (Finance Simulation):</strong> Nova '25 (IIM Bangalore)</span>
+                            <span class="block mb-2">• <strong>Winner - Money Matrix Case Competition:</strong> Saavan '25 (IIT Madras)</span>
+                            <span class="block">• <strong>2nd Runner Up - Illusion Inc:</strong> Nova '25 (IIM Bangalore)</span>
+                        </p>
+                        <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                     </div>
-                    <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
-                        <span class="block mb-2">• <strong>Winner - Big Bull (Finance Simulation):</strong> Nova '25 (IIM Bangalore)</span>
-                        <span class="block mb-2">• <strong>Winner - Money Matrix Case Competition:</strong> Saavan '25 (IIT Madras)</span>
-                        <span class="block">• <strong>2nd Runner Up - Illusion Inc:</strong> Nova '25 (IIM Bangalore)</span>
-                    </p>
-                    <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                 </div>
 
                 <!-- 5. Paradox -->
-                <div class="genz-card variant-gold p-8 rounded-lg work-reveal opacity-0 translate-y-8 transform rotate-1">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
-                        <h3 class="text-2xl font-bold text-white">Paradox (IITM)</h3>
-                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Sponsorship Coordinator</span>
+                <div class="timeline-wrapper relative">
+                    <div class="timeline-node"></div>
+                    <div class="genz-card variant-gold p-8 rounded-lg work-reveal opacity-0 translate-y-8 transform rotate-1">
+                        <span class="id-badge">[#005]</span>
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
+                            <h3 class="text-2xl font-bold text-white">Paradox (IITM)</h3>
+                            <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Sponsorship Coordinator</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
+                            Structured sponsorship deals and managed legal documentation. Utilized tools to track and convert leads for the college fest.
+                        </p>
+                        <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                     </div>
-                    <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
-                        Structured sponsorship deals and managed legal documentation. Utilized tools to track and convert leads for the college fest.
-                    </p>
-                    <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                 </div>
 
                 <!-- 6. Boundless Travel Society -->
-                <div class="genz-card variant-maroon p-8 rounded-lg work-reveal opacity-0 translate-y-8">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
-                        <h3 class="text-2xl font-bold text-white">Boundless Travel Society</h3>
-                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Core Team Member</span>
+                <div class="timeline-wrapper relative">
+                    <div class="timeline-node"></div>
+                    <div class="genz-card variant-maroon p-8 rounded-lg work-reveal opacity-0 translate-y-8">
+                        <span class="id-badge">[#006]</span>
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
+                            <h3 class="text-2xl font-bold text-white">Boundless Travel Society</h3>
+                            <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Core Team Member</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
+                            Conceptualized and executed travel events, curating digital content that amplified society participation.
+                        </p>
+                        <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                     </div>
-                    <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
-                        Conceptualized and executed travel events, curating digital content that amplified society participation.
-                    </p>
-                    <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                 </div>
 
             </div>
@@ -1441,16 +1601,45 @@
             };
             if (typeof THREE !== 'undefined') initScene();
 
-            const cursorDot = document.querySelector('.cursor-dot');
-            const cursorOutline = document.querySelector('.cursor-outline');
+            // --- 3D CURSOR LOGIC ---
+            const cursorRoot = document.getElementById('cursor-root');
+            let scrollTimeout;
+
             window.addEventListener('mousemove', (e) => {
-                const posX = e.clientX; const posY = e.clientY;
-                cursorDot.style.left = `${posX}px`; cursorDot.style.top = `${posY}px`;
-                cursorOutline.animate({ left: `${posX}px`, top: `${posY}px` }, { duration: 800, fill: "forwards" }); 
+                // Smoothly update cursor position
+                const posX = e.clientX;
+                const posY = e.clientY;
+                cursorRoot.style.left = `${posX}px`;
+                cursorRoot.style.top = `${posY}px`;
             });
-            document.querySelectorAll('.hover-magnetic').forEach(el => {
-                el.addEventListener('mouseenter', () => { document.body.classList.add('hovering'); gsap.to(el, { scale: 1.1, duration: 0.5, ease: "power2.out" }); });
-                el.addEventListener('mouseleave', () => { document.body.classList.remove('hovering'); gsap.to(el, { scale: 1, duration: 0.5 }); });
+
+            // Scroll Reactivity (Spin faster)
+            window.addEventListener('scroll', () => {
+                cursorRoot.classList.add('scrolling');
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(() => {
+                    cursorRoot.classList.remove('scrolling');
+                }, 100);
+            });
+
+            // Click Reactivity (Contract/Pulse)
+            window.addEventListener('mousedown', () => cursorRoot.classList.add('clicking'));
+            window.addEventListener('mouseup', () => cursorRoot.classList.remove('clicking'));
+
+            // Hover Magnetic Effect (for buttons/links)
+            document.querySelectorAll('.hover-magnetic, a, button').forEach(el => {
+                el.addEventListener('mouseenter', () => { 
+                    document.body.classList.add('hovering'); 
+                    if(el.classList.contains('hover-magnetic')) {
+                        gsap.to(el, { scale: 1.1, duration: 0.5, ease: "power2.out" });
+                    }
+                });
+                el.addEventListener('mouseleave', () => { 
+                    document.body.classList.remove('hovering'); 
+                    if(el.classList.contains('hover-magnetic')) {
+                        gsap.to(el, { scale: 1, duration: 0.5 }); 
+                    }
+                });
             });
         });
     </script>
