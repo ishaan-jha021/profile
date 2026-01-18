@@ -245,13 +245,14 @@
             width: 100%;
             justify-content: center;
         }
-        .interaction-hint::before, .interaction-hint::after {
+        /* REMOVED DASHED LINES */
+        /* .interaction-hint::before, .interaction-hint::after {
             content: '';
             width: 20px;
             height: 1px;
             background: #FFD700;
             box-shadow: 0 0 5px rgba(255, 215, 0, 0.3);
-        }
+        } */
         @keyframes pulseHint {
             0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(0.95); }
             50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
@@ -260,7 +261,7 @@
         /* Mobile Adjustments */
         @media (min-width: 768px) {
             .interaction-hint { font-size: 0.8rem; gap: 15px; }
-            .interaction-hint::before, .interaction-hint::after { width: 40px; }
+            /* .interaction-hint::before, .interaction-hint::after { width: 40px; } */
             #meme-bubble { font-size: 0.9rem; max-width: 320px; }
             .page-container::-webkit-scrollbar { width: 6px; }
             .nav-item { padding: 0.5rem 1rem; }
@@ -519,7 +520,17 @@
     <section id="home" class="page-container active">
         <div class="w-full flex flex-col items-center">
             <div class="h-[100vh] w-full flex items-center justify-center pointer-events-none relative">
-                <div class="interaction-hint"></div>
+                
+                <!-- NEW INSTRUCTIONS -->
+                <div class="absolute top-[70%] flex flex-col items-center gap-2 pointer-events-auto opacity-70 hover:opacity-100 transition-opacity">
+                    <p class="text-[9px] md:text-[10px] text-yellow-500 font-mono tracking-[0.2em] uppercase">Ping Manual</p>
+                    <div class="flex gap-3">
+                        <span class="text-[9px] md:text-[10px] text-gray-400 font-mono border border-white/10 bg-black/50 px-2 py-1 rounded backdrop-blur-sm">Click x3 = Anger</span>
+                        <span class="text-[9px] md:text-[10px] text-gray-400 font-mono border border-white/10 bg-black/50 px-2 py-1 rounded backdrop-blur-sm">Ignore = Sleep</span>
+                        <span class="text-[9px] md:text-[10px] text-gray-400 font-mono border border-white/10 bg-black/50 px-2 py-1 rounded backdrop-blur-sm">Hover = Wake</span>
+                    </div>
+                </div>
+
                 <div class="absolute bottom-20 md:bottom-10 animate-bounce text-white/30 uppercase tracking-[0.2em] text-[10px]">Scroll for Profile</div>
             </div>
             <div class="w-full px-4 md:px-24 py-24 md:py-32 text-center pointer-events-auto relative z-20 bg-gradient-to-b from-transparent via-black/90 to-black backdrop-blur-sm mt-[-10vh] md:mt-[-15vh]">
@@ -551,10 +562,10 @@
             <div class="mb-32 genz-reveal pt-20" data-dir="bottom">
                 <h1 class="text-5xl md:text-8xl font-bold mb-8 animate-text-shimmer leading-tight transform -rotate-1 origin-bottom-left">Ishaan Jha.</h1>
                 <p class="text-xl md:text-3xl text-gray-300 leading-relaxed max-w-3xl font-light">
-                    Growth-focused marketer & business enthusiast associated with <span class="genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:2deg;">IIT Madras</span> & <span class="genz-sticker" style="--sticker-bg:#800000; --sticker-text:#fff; --sticker-rot:-1deg;">IIM Bangalore</span>.
+                    Growth-focused marketer & business enthusiast. Pursuing <span class="genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:2deg;">B.S. in Data Science (IIT Madras)</span> & <span class="genz-sticker" style="--sticker-bg:#800000; --sticker-text:#fff; --sticker-rot:-1deg;">BBA in Digital Business (IIM Bangalore)</span>.
                 </p>
                 <p class="text-lg text-gray-400 mt-6 max-w-2xl border-l-4 border-white pl-4">
-                    Working at the intersection of strategy, creativity, and execution. Building and growing digital brands.
+                    Working at the intersection of digital strategy, entrepreneurial finance, and consumer behavior. Building and growing digital brands.
                 </p>
             </div>
 
@@ -567,13 +578,13 @@
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div class="genz-card variant-gold p-8 rounded-lg transform rotate-1 genz-reveal" data-dir="bottom">
-                        <h4 class="text-3xl font-bold text-white mb-2">Social Media Management</h4>
-                        <p class="text-gray-400 text-sm font-mono">Content planning, execution, and full platform ownership.</p>
+                        <h4 class="text-3xl font-bold text-white mb-2">Lead Generation & Sales</h4>
+                        <p class="text-gray-400 text-sm font-mono">LinkedIn Sales Navigator, Cold Email Automation (Apollo.io), and high-volume outreach.</p>
                         <div class="absolute top-2 right-2 w-3 h-3 bg-white rounded-full"></div>
                     </div>
                     <div class="genz-card variant-maroon p-8 rounded-lg transform -rotate-1 mt-4 md:mt-0 genz-reveal" data-dir="bottom" style="transition-delay: 0.1s">
-                        <h4 class="text-3xl font-bold text-white mb-2">Growth Strategy</h4>
-                        <p class="text-gray-400 text-sm font-mono">Audience engagement, brand visibility, and organic acquisition.</p>
+                        <h4 class="text-3xl font-bold text-white mb-2">Digital Strategy & Analytics</h4>
+                        <p class="text-gray-400 text-sm font-mono">Social Media Analytics, SEO, Python (Pandas/NumPy), and Data-Driven Optimization.</p>
                         <div class="absolute bottom-2 right-2 w-0 h-0 border-l-[10px] border-l-transparent border-t-[10px] border-t-white border-r-[10px] border-r-transparent"></div>
                     </div>
                 </div>
@@ -588,29 +599,29 @@
                 </div>
                 
                 <div class="space-y-12">
-                    <!-- Trade Ved -->
-                    <div class="genz-card variant-red p-8 rounded-lg relative genz-reveal" data-dir="left">
-                        <div class="absolute -top-3 -right-3 genz-sticker" style="--sticker-bg:#991B1B; --sticker-text:#fff; --sticker-rot:5deg;">INTERN</div>
-                        <h4 class="text-4xl md:text-6xl font-bold text-white mb-2">Trade Ved</h4>
-                        <p class="text-sm font-mono text-gray-400 mb-6 uppercase tracking-wider border-b border-gray-800 pb-2 inline-block">Growth & Marketing</p>
+                    <!-- Feeding Trends -->
+                    <div class="genz-card variant-gold p-8 rounded-lg relative transform rotate-1 genz-reveal" data-dir="right">
+                        <div class="absolute -top-3 -left-3 genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-3deg;">DEC 2025 - PRESENT</div>
+                        <h4 class="text-4xl md:text-6xl font-bold text-white mb-2">Feeding Trends</h4>
+                        <p class="text-sm font-mono text-gray-400 mb-6 uppercase tracking-wider border-b border-gray-800 pb-2 inline-block">Operations Intern (Remote)</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Growth Initiatives</span>
-                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Ideation & Scripting</span>
-                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Influencer Collabs</span>
-                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">User Acquisition</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Social Media Command</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Growth Strategy</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Analytics & Optimization</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Community Interaction</span>
                         </div>
                     </div>
 
-                    <!-- Feeding Trends -->
-                    <div class="genz-card variant-gold p-8 rounded-lg relative transform rotate-1 genz-reveal" data-dir="right">
-                        <div class="absolute -top-3 -left-3 genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-3deg;">MANAGEMENT</div>
-                        <h4 class="text-4xl md:text-6xl font-bold text-white mb-2">Feeding Trends</h4>
-                        <p class="text-sm font-mono text-gray-400 mb-6 uppercase tracking-wider border-b border-gray-800 pb-2 inline-block">Social Media</p>
+                    <!-- Trade Ved -->
+                    <div class="genz-card variant-red p-8 rounded-lg relative genz-reveal" data-dir="left">
+                        <div class="absolute -top-3 -right-3 genz-sticker" style="--sticker-bg:#991B1B; --sticker-text:#fff; --sticker-rot:5deg;">AUG 2025 - SEP 2025</div>
+                        <h4 class="text-4xl md:text-6xl font-bold text-white mb-2">Trade Ved</h4>
+                        <p class="text-sm font-mono text-gray-400 mb-6 uppercase tracking-wider border-b border-gray-800 pb-2 inline-block">Growth & Marketing Intern (Remote)</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Content Planning</span>
-                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Consistency</span>
-                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Engagement Ops</span>
-                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Platform Handling</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Lead Generation</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Content Engineering</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Event Operations</span>
+                            <span class="text-gray-300 text-sm bg-gray-900/50 p-2 border border-gray-800">Strategic Partnerships</span>
                         </div>
                     </div>
                 </div>
@@ -619,19 +630,19 @@
             <!-- Strengths & Mindset -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-12 pb-24">
                 <div class="genz-reveal" data-dir="bottom">
-                    <h3 class="text-3xl font-bold text-white mb-8 border-l-4 border-red-800 pl-4">Strengths</h3>
+                    <h3 class="text-3xl font-bold text-white mb-8 border-l-4 border-red-800 pl-4">Skills & Tools</h3>
                     <ul class="space-y-4">
                         <li class="genz-card variant-maroon p-4 flex items-center gap-4 text-white font-bold hover:scale-105 transition-transform cursor-default">
-                            <span class="text-red-700">01.</span> Research & Strategy
+                            <span class="text-red-700">01.</span> Data Analytics (Python, SQL, Excel)
                         </li>
                         <li class="genz-card variant-maroon p-4 flex items-center gap-4 text-white font-bold hover:scale-105 transition-transform cursor-default" style="transition-delay: 0.05s">
-                            <span class="text-red-700">02.</span> Structured Documentation
+                            <span class="text-red-700">02.</span> Sales Tech (Apollo.io, Sales Navigator)
                         </li>
                         <li class="genz-card variant-maroon p-4 flex items-center gap-4 text-white font-bold hover:scale-105 transition-transform cursor-default" style="transition-delay: 0.1s">
-                            <span class="text-red-700">03.</span> Data-Backed Decisions
+                            <span class="text-red-700">03.</span> Digital Marketing (SEO, Copywriting)
                         </li>
                         <li class="genz-card variant-maroon p-4 flex items-center gap-4 text-white font-bold hover:scale-105 transition-transform cursor-default" style="transition-delay: 0.15s">
-                            <span class="text-red-700">04.</span> Clear Communication
+                            <span class="text-red-700">04.</span> Design & Content (Canva, AI Prompting)
                         </li>
                     </ul>
                 </div>
@@ -640,7 +651,7 @@
                     <div>
                         <h3 class="text-3xl font-bold text-white mb-6">How I Think</h3>
                         <p class="text-gray-300 leading-relaxed mb-8 font-mono text-sm">
-                            I enjoy fast-moving environments where experimentation, ownership, and clarity matter. My goal is building scalable digital brands.
+                            I enjoy fast-moving environments where experimentation, ownership, and clarity matter. My goal is building scalable digital brands through data-backed decisions.
                         </p>
                     </div>
                     <div class="pt-6 border-t-2 border-dashed border-gray-700">
@@ -664,76 +675,79 @@
             
             <div class="space-y-12 pb-32">
                 
-                <!-- 1. Personal Projects -->
+                <!-- 1. Feeding Trends -->
                 <div class="genz-card variant-gold p-8 rounded-lg work-reveal opacity-0 translate-y-8 transform rotate-1">
+                    <div class="absolute -top-3 -left-3 genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-3deg;">DEC 2025 - JAN 2026</div>
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
-                        <h3 class="text-2xl font-bold text-white">Personal Projects</h3>
-                        <span class="genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-2deg;">PRESENT</span>
+                        <h3 class="text-2xl font-bold text-white">Feeding Trends</h3>
+                        <span class="genz-sticker" style="--sticker-bg:#FFD700; --sticker-rot:-2deg;">OPERATIONS INTERN</span>
                     </div>
                     <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
-                        Building and refining my personal website. Experimenting with content, layout, and subtle motion to showcase my work, thinking, and skills.
+                        Led end-to-end management of client social media handles. Executed data-driven strategies for community engagement and analyzed KPIs to optimize posting schedules for maximum organic reach.
                     </p>
-                    <button class="genz-btn">Want to know more?</button>
+                    <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                 </div>
 
-                <!-- 2. Feeding Trends -->
+                <!-- 2. Trade Ved -->
                 <div class="genz-card variant-maroon p-8 rounded-lg work-reveal opacity-0 translate-y-8">
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
-                        <h3 class="text-2xl font-bold text-white">Social Media Mgmt</h3>
-                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Feeding Trends</span>
+                        <h3 class="text-2xl font-bold text-white">Trade Ved</h3>
+                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Growth & Marketing</span>
                     </div>
                     <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
-                        Managed day-to-day social media operations. Worked on content planning, consistency, and engagement to strengthen brand presence and audience interaction.
+                        Executed high-volume lead generation campaigns via cold outreach. Wrote high-conversion reel scripts and coordinated promotional workshops.
                     </p>
-                    <button class="genz-btn">Want to know more?</button>
+                    <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                 </div>
 
-                <!-- 3. Trade Ved -->
+                <!-- 3. Tesseract Club -->
                 <div class="genz-card variant-red p-8 rounded-lg work-reveal opacity-0 translate-y-8 transform -rotate-1">
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
-                        <h3 class="text-2xl font-bold text-white">Growth Intern</h3>
-                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Trade Ved</span>
+                        <h3 class="text-2xl font-bold text-white">Tesseract Club (IITM)</h3>
+                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Head of Documentation</span>
                     </div>
                     <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
-                        Contributed to social media growth initiatives, content ideation, and scripting. Supported influencer collaborations and early-stage user acquisition.
+                        Led a cross-functional team to produce official documentation for Speaker Conference 2025. Oversaw the research and design lifecycle of key club assets.
                     </p>
-                    <button class="genz-btn">Want to know more?</button>
+                    <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                 </div>
 
-                <!-- 4. Boundless Travel Society -->
+                <!-- 4. Key Achievements -->
                 <div class="genz-card variant-charcoal p-8 rounded-lg work-reveal opacity-0 translate-y-8">
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
-                        <h3 class="text-2xl font-bold text-white">Documentation Team</h3>
-                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">IIT Madras</span>
+                        <h3 class="text-2xl font-bold text-white">Key Achievements</h3>
+                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Awards</span>
                     </div>
                     <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
-                        Handled structured documentation and content organization. Supported planning and internal communication.
+                        <span class="block mb-2">• <strong>Winner - Big Bull (Finance Simulation):</strong> Nova '25 (IIM Bangalore)</span>
+                        <span class="block mb-2">• <strong>Winner - Money Matrix Case Competition:</strong> Saavan '25 (IIT Madras)</span>
+                        <span class="block">• <strong>2nd Runner Up - Illusion Inc:</strong> Nova '25 (IIM Bangalore)</span>
                     </p>
-                    <button class="genz-btn">Want to know more?</button>
+                    <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                 </div>
 
-                <!-- 5. Tesseract Club -->
+                <!-- 5. Paradox -->
                 <div class="genz-card variant-gold p-8 rounded-lg work-reveal opacity-0 translate-y-8 transform rotate-1">
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
-                        <h3 class="text-2xl font-bold text-white">Documentation Dept</h3>
-                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Tesseract Club</span>
+                        <h3 class="text-2xl font-bold text-white">Paradox (IITM)</h3>
+                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Sponsorship Coordinator</span>
                     </div>
                     <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
-                        Managed official documentation and research-related work. Ensured clarity and structure across internal materials.
+                        Structured sponsorship deals and managed legal documentation. Utilized tools to track and convert leads for the college fest.
                     </p>
-                    <button class="genz-btn">Want to know more?</button>
+                    <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                 </div>
 
-                <!-- 6. Paradox -->
+                <!-- 6. Boundless Travel Society -->
                 <div class="genz-card variant-maroon p-8 rounded-lg work-reveal opacity-0 translate-y-8">
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b-2 border-white/10 pb-4">
-                        <h3 class="text-2xl font-bold text-white">Sponsorship Dept</h3>
-                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Paradox</span>
+                        <h3 class="text-2xl font-bold text-white">Boundless Travel Society</h3>
+                        <span class="text-gray-500 font-mono text-xs uppercase tracking-widest">Core Team Member</span>
                     </div>
                     <p class="text-gray-300 text-sm mb-6 leading-relaxed font-mono">
-                        Worked on lead generation and prepared deliverable sheets. Supported sponsorship coordination efforts.
+                        Conceptualized and executed travel events, curating digital content that amplified society participation.
                     </p>
-                    <button class="genz-btn">Want to know more?</button>
+                    <a href="https://drive.google.com/drive/folders/15VL3v5Wjbm7BY03-Zp9q4uPjRRRDl2jE" target="_blank" class="genz-btn inline-block text-center">Want to know more?</a>
                 </div>
 
             </div>
@@ -749,7 +763,7 @@
                 <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 via-white to-red-800">The Future.</span>
             </h1>
             <p class="text-lg md:text-2xl text-gray-200 mb-12 md:mb-16 opacity-0 page-content max-w-2xl mx-auto font-light">
-                I am currently open to roles in <span class="text-white border-b border-white/30">Business Strategy</span>, <span class="text-white border-b border-white/30">Product Growth</span>, and <span class="text-white border-b border-white/30">Data Analytics</span>.
+                I am currently open to roles in <span class="text-white border-b border-white/30">Digital Strategy</span>, <span class="text-white border-b border-white/30">Entrepreneurial Finance</span>, and <span class="text-white border-b border-white/30">Consumer Behavior</span>.
             </p>
             
             <!-- MINI BOT ADDITION -->
@@ -1112,22 +1126,49 @@
                 botGroup.add(earRight);
 
                 let blinkState = 1.0, lookX = 0, lookY = 0;
+                let currentExpression = 'neutral';
+                let isDizzy = false;
+                let isSleeping = false;
+                let isTalking = false;
+                let clickCount = 0;
+                let clickTimer = null;
+
                 function drawProFace(expression, time) {
                     ctx.clearRect(0, 0, 1024, 1024);
                     // Updated Face Colors: Gold, Red
-                    const baseColor = expression === 'dizzy' ? '#FF0000' : (expression === 'happy' ? '#FFD700' : '#FFD700'); 
+                    let baseColor = expression === 'dizzy' || expression === 'angry' ? '#FF0000' : '#FFD700'; 
+                    if (expression === 'sleeping') baseColor = '#555555'; // Grey for sleep
+
                     ctx.shadowBlur = 60;
-                    ctx.shadowColor = '#FFD700'; // Gold Glow
+                    ctx.shadowColor = baseColor; 
                     ctx.fillStyle = baseColor;
                     ctx.strokeStyle = baseColor;
                     ctx.lineWidth = 30;
                     ctx.lineCap = 'round';
 
-                    const centerX = 512, centerY = 512, eyeSpacing = 220, eyeW = 130, eyeH = 180 * blinkState;
+                    const centerX = 512, centerY = 512, eyeSpacing = 220, eyeW = 130;
+                    let eyeH = 180 * blinkState;
+                    
+                    // Talking Modulation
+                    if (isTalking && expression !== 'sleeping' && expression !== 'dizzy' && expression !== 'angry') {
+                        eyeH = 180 + Math.sin(time * 20) * 40;
+                    }
+
                     const lx = centerX - eyeSpacing + lookX * 60;
                     const ly = centerY + lookY * 60;
                     const rx = centerX + eyeSpacing + lookX * 60;
                     const ry = centerY + lookY * 60;
+
+                    if (expression === 'sleeping') {
+                        // Sleep: Inverted U shaped eyes (closed)
+                        ctx.beginPath();
+                        ctx.arc(lx, ly + 40, eyeW, Math.PI, 0, true); 
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.arc(rx, ry + 40, eyeW, Math.PI, 0, true); 
+                        ctx.stroke();
+                        return;
+                    }
 
                     if (expression === 'neutral') {
                         ctx.beginPath(); ctx.ellipse(lx, ly, eyeW, eyeH, 0, 0, Math.PI*2); ctx.fill();
@@ -1139,11 +1180,21 @@
                         const s = 90;
                         ctx.beginPath(); ctx.moveTo(lx - s, ly - s); ctx.lineTo(lx + s, ly + s); ctx.moveTo(lx + s, ly - s); ctx.lineTo(lx - s, ly + s); ctx.stroke();
                         ctx.beginPath(); ctx.moveTo(rx - s, ry - s); ctx.lineTo(rx + s, ry + s); ctx.moveTo(rx + s, ry - s); ctx.lineTo(rx - s, ry + s); ctx.stroke();
+                    } else if (expression === 'sad') {
+                         ctx.beginPath(); ctx.arc(lx, ly + 60, eyeW, Math.PI, 0, true); ctx.stroke();
+                         ctx.beginPath(); ctx.arc(rx, ry + 60, eyeW, Math.PI, 0, true); ctx.stroke();
+                    } else if (expression === 'angry') {
+                        // Eyes
+                        ctx.beginPath(); ctx.ellipse(lx, ly, eyeW, 100, 0, 0, Math.PI*2); ctx.fill();
+                        ctx.beginPath(); ctx.ellipse(rx, ry, eyeW, 100, 0, 0, Math.PI*2); ctx.fill();
+                        // Eyebrows (Slanted down inwards)
+                        ctx.lineWidth = 45;
+                        ctx.beginPath(); ctx.moveTo(lx - 100, ly - 100); ctx.lineTo(lx + 80, ly - 40); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(rx + 100, ry - 100); ctx.lineTo(rx - 80, ry - 40); ctx.stroke();
                     }
                     faceTexture.needsUpdate = true;
                 }
 
-                let currentExpression = 'neutral', isDizzy = false;
                 const memeBubble = document.getElementById('meme-bubble');
                 const bubbleText = document.getElementById('bubble-text');
                 const bubblePos3D = new THREE.Vector3();
@@ -1151,6 +1202,9 @@
                 const rayMouse = new THREE.Vector2();
 
                 const slapMessages = ["CRITICAL ERROR.", "PLEASE DO NOT TOUCH.", "DIAGNOSTIC FAILED.", "REBOOTING UI...", "SYSTEM BREACH."];
+                const angryMessages = ["HEY!", "WATCH IT.", "PERSONAL SPACE!", "STOP CLICKING.", "I'M WORKING HERE."];
+                const happyMessages = ["THANKS!", "YOU'RE COOL.", "HIGH FIVE!", "NICE CLICK.", "AFFIRMATIVE."];
+                const sleepMessages = ["Zzz...", "Power saving...", "Recharging...", "Offline..."];
                 const idleMessages = [
                     "Hi 👋 I’m Ishaan’s bot. IIT brain. IIM dreams. Startup delusions.",
                     "Welcome. Built with caffeine, curiosity, and questionable life choices.",
@@ -1177,87 +1231,107 @@
                 // INTRO: Hi I'm Ping
                 if (!sessionStorage.getItem('pingIntroShown')) {
                      setTimeout(() => {
-                        bubbleText.innerHTML = "Hi, I'm Ping 👋<br>I'm the PA of Ishaan Jha.";
-                        memeBubble.style.borderColor = '#FFD700';
-                        memeBubble.querySelector('.author').style.color = '#FFD700';
-                        memeBubble.classList.add('visible');
-                        
-                        setTimeout(() => {
-                             memeBubble.classList.remove('visible');
-                             sessionStorage.setItem('pingIntroShown', 'true');
-                        }, 5000);
+                        showMessage("Hi, I'm Ping 👋<br>I'm the PA of Ishaan Jha.", '#FFD700');
+                        setTimeout(() => { sessionStorage.setItem('pingIntroShown', 'true'); }, 5000);
                      }, 1000);
                 }
 
                 function showMessage(text, color = '#FFD700') {
-                    bubbleText.innerText = text;
+                    bubbleText.innerHTML = text;
                     memeBubble.style.borderColor = color;
                     memeBubble.querySelector('.author').style.color = color;
                     memeBubble.classList.add('visible');
+                    
+                    isTalking = true;
+
                     clearTimeout(window.msgTimeout);
-                    window.msgTimeout = setTimeout(() => { memeBubble.classList.remove('visible'); }, 4000); 
+                    window.msgTimeout = setTimeout(() => { 
+                        memeBubble.classList.remove('visible'); 
+                        isTalking = false;
+                    }, 4000); 
                 }
 
+                // Interaction State Logic
+                let lastInteractionTime = Date.now();
+
+                window.addEventListener('mousemove', () => { 
+                    lastInteractionTime = Date.now(); 
+                    if(isSleeping) {
+                        isSleeping = false;
+                        currentExpression = 'neutral';
+                        showMessage("I'M AWAKE!", "#FFD700");
+                        gsap.to(botGroup.scale, {x:1, y:1, z:1, duration: 0.5});
+                    }
+                    if(currentExpression === 'sad') currentExpression = 'neutral'; 
+                });
+
                 window.addEventListener('click', (e) => {
-                    // Check if it's a link/button click
                     if(e.target.closest('a') || e.target.closest('button')) {
                          currentExpression = 'happy';
-                         setTimeout(() => { if(!isDizzy) currentExpression = 'neutral'; }, 2000);
+                         setTimeout(() => { if(!isDizzy && !isSleeping) currentExpression = 'neutral'; }, 2000);
                          return;
                     }
                 
-                    rayMouse.x = mouseX; rayMouse.y = mouseY; 
-                    raycaster.setFromCamera(mouse, cameraFG);
+                    // FIX: Use raw click coordinates instead of smoothed mouse
+                    const rawMouse = new THREE.Vector2();
+                    rawMouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+                    rawMouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                    
+                    raycaster.setFromCamera(rawMouse, cameraFG);
                     const intersects = raycaster.intersectObjects(botGroup.children, true);
-                    if (intersects.length > 0 && !isDizzy) {
-                        isDizzy = true; currentExpression = 'dizzy';
-                        showMessage(slapMessages[Math.floor(Math.random() * slapMessages.length)], '#FF0000');
-                        gsap.to(botGroup.rotation, { z: 0.2, y: "+=0.5", duration: 0.05, yoyo: true, repeat: 5, onComplete: () => { isDizzy = false; currentExpression = 'neutral'; gsap.to(botGroup.rotation, { z: 0, duration: 0.5 }); } });
+                    
+                    if (intersects.length > 0) {
+                        lastInteractionTime = Date.now();
+                        isSleeping = false; // Wake up immediately
+                        
+                        clickCount++;
+                        clearTimeout(clickTimer);
+                        clickTimer = setTimeout(() => { clickCount = 0; }, 800); // Reset count after 800ms
+
+                        if (clickCount >= 5) {
+                             if (!isDizzy) {
+                                isDizzy = true; 
+                                currentExpression = 'dizzy';
+                                showMessage(slapMessages[Math.floor(Math.random() * slapMessages.length)], '#FF0000');
+                                gsap.to(botGroup.rotation, { z: 0.2, y: "+=0.5", duration: 0.05, yoyo: true, repeat: 5, onComplete: () => { isDizzy = false; currentExpression = 'neutral'; gsap.to(botGroup.rotation, { z: 0, duration: 0.5 }); } });
+                            }
+                        } else if (clickCount >= 3) {
+                            currentExpression = 'angry';
+                            showMessage(angryMessages[Math.floor(Math.random() * angryMessages.length)], '#FF4500');
+                            // Angry shake
+                             gsap.to(botGroup.position, { x: "+=0.1", duration: 0.05, yoyo: true, repeat: 3 });
+                        } else {
+                            if (!isDizzy && currentExpression !== 'angry') {
+                                currentExpression = 'happy';
+                                showMessage(happyMessages[Math.floor(Math.random() * happyMessages.length)], '#FFD700');
+                            }
+                        }
                     }
                 });
 
                 setInterval(() => {
-                    if (currentExpression === 'neutral') { gsap.to({ v: 1 }, { v: 0, duration: 0.1, yoyo: true, repeat: 1, onUpdate: function() { blinkState = this.targets()[0].v; } }); }
+                    if (currentExpression === 'neutral' || currentExpression === 'happy') { 
+                        gsap.to({ v: 1 }, { v: 0, duration: 0.1, yoyo: true, repeat: 1, onUpdate: function() { blinkState = this.targets()[0].v; } }); 
+                    }
                 }, 3500);
                 
-                // Idle State Logic
-                let lastInteractionTime = Date.now();
-                window.addEventListener('mousemove', () => { lastInteractionTime = Date.now(); if(currentExpression === 'sad') currentExpression = 'neutral'; });
-                
+                // State Check Loop
                 setInterval(() => {
-                     if(Date.now() - lastInteractionTime > 8000 && currentExpression === 'neutral' && !isDizzy) {
-                         currentExpression = 'sad'; // Actually render sad face
-                     }
+                    const timeSince = Date.now() - lastInteractionTime;
+                    
+                    // Sleep Logic
+                    if (timeSince > 10000 && !isSleeping && !isDizzy && currentPage === 'home') {
+                        isSleeping = true;
+                        currentExpression = 'sleeping';
+                        showMessage(sleepMessages[Math.floor(Math.random() * sleepMessages.length)], '#888888');
+                    }
+                    
+                    // Sad Logic (Before sleep)
+                    else if(timeSince > 5000 && timeSince < 10000 && currentExpression === 'neutral' && !isDizzy) {
+                         currentExpression = 'sad'; 
+                    }
                 }, 1000);
                 
-                // Add Sad Face Drawing Logic Update
-                const origDraw = drawProFace;
-                drawProFace = function(expression, time) {
-                    if (expression === 'sad') {
-                         ctx.clearRect(0, 0, 1024, 1024);
-                         const baseColor = '#FFD700'; 
-                         ctx.shadowBlur = 60; ctx.shadowColor = baseColor; ctx.fillStyle = baseColor; ctx.strokeStyle = baseColor; ctx.lineWidth = 30; ctx.lineCap = 'round';
-                         
-                         const centerX = 512, centerY = 512, eyeSpacing = 220, eyeW = 130;
-                         const lx = centerX - eyeSpacing + lookX * 60;
-                         const ly = centerY + lookY * 60;
-                         const rx = centerX + eyeSpacing + lookX * 60;
-                         const ry = centerY + lookY * 60;
-                         
-                         // Sad Arcs (Inverted Happy)
-                         ctx.beginPath();
-                         ctx.arc(lx, ly + 60, eyeW, Math.PI, 0, true); 
-                         ctx.stroke();
-                         ctx.beginPath();
-                         ctx.arc(rx, ry + 60, eyeW, Math.PI, 0, true); 
-                         ctx.stroke();
-                         
-                         faceTexture.needsUpdate = true;
-                         return;
-                    }
-                    origDraw(expression, time);
-                };
-
 
                 const homeSection = document.getElementById('home');
                 homeSection.addEventListener('scroll', () => {
@@ -1280,25 +1354,41 @@
                     mouse.y += (targetMouse.y - mouse.y) * 0.06;
                     bgMaterial.uniforms.u_mouse.value = mouse;
 
-                    lookX += (mouseX - lookX) * 0.1;
-                    lookY += (-mouseY - lookY) * 0.1;
+                    // Tracking logic
+                    if (!isSleeping) {
+                        lookX += (mouseX - lookX) * 0.1;
+                        lookY += (-mouseY - lookY) * 0.1;
+                        botGroup.rotation.y = mouseX * 0.8; 
+                        botGroup.rotation.x = -mouseY * 0.8; 
+                    } else {
+                        // Sleep position: Head down
+                        lookX *= 0.95; lookY *= 0.95;
+                        botGroup.rotation.x = THREE.MathUtils.lerp(botGroup.rotation.x, 0.5, 0.05); // Look down
+                        botGroup.rotation.y = THREE.MathUtils.lerp(botGroup.rotation.y, 0, 0.05);
+                    }
                     
-                    botGroup.rotation.y = mouseX * 0.8; 
-                    // FIXED: Inverted vertical look logic
-                    botGroup.rotation.x = -mouseY * 0.8; 
-                    
-                    // Idle Sway
-                    if (currentExpression === 'neutral' || currentExpression === 'sad') {
+                    // Idle Sway / Shiver
+                    if (currentExpression === 'angry') {
+                        // Shiver
+                        botGroup.position.x = (Math.random() - 0.5) * 0.05;
+                    } else if (isSleeping) {
+                        // Breathing
+                        botGroup.position.y = 0.5 + Math.sin(time * 1.0) * 0.02;
+                        botGroup.scale.y = 1 + Math.sin(time * 1.0) * 0.005;
+                    } else if (currentExpression === 'neutral' || currentExpression === 'sad') {
                          botGroup.rotation.z = Math.sin(time * 0.5) * 0.05;
                          botGroup.position.y = 0.5 + Math.sin(time * 1.5) * 0.05;
+                         botGroup.position.x = 0; // Reset shiver
+                         botGroup.scale.y = 1;
                     }
 
+                    // Hover effect (using smoothed mouse is fine for hover)
                     raycaster.setFromCamera(mouse, cameraFG);
                     const intersects = raycaster.intersectObject(headMesh);
                     
-                    if (intersects.length > 0 && !isDizzy) { 
-                        if (currentExpression !== 'happy') { currentExpression = 'happy'; } 
-                    } else if (!isDizzy && currentExpression === 'happy') { 
+                    if (intersects.length > 0 && !isDizzy && !isSleeping) { 
+                        if (currentExpression !== 'happy' && currentExpression !== 'angry') { currentExpression = 'happy'; } 
+                    } else if (!isDizzy && !isSleeping && currentExpression === 'happy') { 
                         currentExpression = 'neutral'; 
                     }
 
@@ -1320,11 +1410,15 @@
                 };
                 animate();
 
+                // Idle chatter only when awake
                 setInterval(() => {
-                    if (!isDizzy && currentPage === 'home' && sessionStorage.getItem('pingIntroShown')) {
-                        showMessage(idleMessages[Math.floor(Math.random() * idleMessages.length)]);
+                    if (!isDizzy && !isSleeping && currentPage === 'home' && sessionStorage.getItem('pingIntroShown') && currentExpression === 'neutral') {
+                        // 20% chance to speak every 8 seconds
+                        if(Math.random() > 0.8) {
+                            showMessage(idleMessages[Math.floor(Math.random() * idleMessages.length)]);
+                        }
                     }
-                }, 8000); // Slower idle chatter
+                }, 8000); 
 
                 window.addEventListener('resize', () => {
                     renderer.setSize(window.innerWidth, window.innerHeight);
